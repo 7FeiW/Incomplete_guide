@@ -1,5 +1,9 @@
 # Agentic Research Workflow: Knowledge, Rules, and Plans
 
+This is the human guide to designing and reviewing the workflow. The companion
+[Research Cycle: Agent Runbook](../examples/agentic_coding/docs/knowledge/research-cycle.md)
+provides the operational instructions to adapt into a research project.
+
 This section follows a sample project that trains image classifiers from sample
 manifests. The task is to reject duplicate sample IDs before constructing a
 dataset. This continues the example in
@@ -37,6 +41,7 @@ becomes the starting evidence for the next task.
 ## Table of Contents
 
 1. [The Idea](#the-idea)
+   - [Human Guide and Agent Runbook](#human-guide-and-agent-runbook)
    - [Project Record](#project-record)
      - [Plan → Development → Experiment → Finding → Summary](#plan--development--experiment--finding--summary)
    - [Agent Guidance](#agent-guidance)
@@ -62,6 +67,31 @@ Version-controlled documentation holds shared project memory, such as knowledge,
 project rules, and plans. **Humans remain responsible for scientific decisions,
 consequential actions, and final results.** Humans should track and verify all
 project records.
+
+### Human Guide and Agent Runbook
+
+Use two reading paths for the same workflow. This section explains the design,
+tradeoffs, diagrams, and adoption choices. The companion runbook gives agents
+the inputs, stage procedures, record updates, checks, and stopping conditions.
+Plans, findings, topic hubs, and experiment records remain shared evidence that
+people review and agents consult.
+
+| Document | Audience and role | Location after adoption |
+| --- | --- | --- |
+| This guide | People choosing and reviewing the workflow | Reference material; link from the project's documentation if useful |
+| [Agent runbook](../examples/agentic_coding/docs/knowledge/research-cycle.md) | Agents executing the agreed cycle; people inspecting its procedure | `docs/knowledge/research-cycle.md` |
+| Agent entry point | Tells an agent when to read the runbook and project constraints | Root `AGENTS.md` or `CLAUDE.md` |
+| Project records | People and agents tracking the same tasks and evidence | Existing plans, findings, hubs, and experiment storage |
+
+Before adopting the runbook, the project owner chooses paths, validation
+commands, artifact storage, review responsibilities, and allowed actions. Merge
+the entry-point pointer into existing instructions. Ask a fresh agent to read
+the runbook and recover a topic's current state, citing the records it used.
+Keep recurring operational instructions in the adopted runbook; revise this
+guide when the rationale changes. A project may adapt the procedure to its
+needs without keeping a second set of task records for agents.
+
+### Three Sources of Context
 
 Both an LLM agent and a human need information to perform each task well. This
 document uses these three terms consistently:
@@ -273,34 +303,19 @@ heading to its new location. If an old note needs correction, append a dated
 correction or a pointer to the newer record rather than silently rewriting its
 conclusion.
 
-Choose the maintenance operation that matches the problem:
+There are three distinct maintenance choices. Rotation shortens a live plan by
+moving dated progress while preserving its current rationale and next action.
+Merging brings related records together while retaining their individual dates,
+verdicts, and evidence. Retirement removes a record from the live tree after its
+open consequences and recovery reference have been preserved. Rejected
+approaches and null results need enough context to prevent repeating a settled
+investigation.
 
-- **Rotate dated material:** keep the objective, acceptance criteria, current
-  rationale, open questions, and next action in the live plan. Move dated
-  progress and review rounds to a named history file, recording the source
-  path, source revision, original dates, and move date. Link the history from
-  the plan and refresh the hub summary.
-- **Merge related records:** create a topic document with a current summary
-  and separately labelled original records. Preserve their dates, verdicts,
-  limitations, and evidence links. Record which source paths and revisions
-  contributed each part; explain any changed heading levels. Mark contradictory
-  conclusions for review rather than choosing one silently.
-- **Retire a record:** first obtain the responsible person's approval and ensure
-  the source is committed with no unrecorded edits. Move open consequences to
-  an active plan. In a history index or successor, record the retired title,
-  status, path, commit containing it, verdict, evidence links, and reason for
-  retirement before removing the source. Preserve rejected approaches and null
-  results with the conditions and reasons that matter for future work.
-
-For every operation, search for inbound links and update live references,
-including the hub's record list. External links cannot be repointed, so retain
-a short redirect note when that compatibility matters. Rebase moved relative
-links and check heading anchors, including duplicate headings after a merge.
-Compare the destination with the source revision: account for every moved
-section and review changes beyond links and declared heading adjustments.
-Check that the live summary still names the verdict, evidence, limitations,
-and next action. Report missing evidence or unresolved discrepancies before
-calling the operation complete.
+The agent runbook contains the procedures for
+[rotation, merging, retirement, and validation](../examples/agentic_coding/docs/knowledge/research-cycle.md#7-maintain-the-record).
+Review the resulting source-to-destination comparison and link changes before
+accepting the operation; a shorter document alone is not evidence of a
+successful archive.
 
 This organization is optional. A small project may need only its current plan
 and Git history. Add `docs/history/` when dated context repeatedly obscures the
@@ -378,23 +393,10 @@ contributor needs to find it before choosing work.
 
 ##### Finding Lifecycle
 
-Keep each finding narrow enough to check against named evidence. Use this
-template in `docs/findings/<topic>.md`, replacing the placeholders with verified
-records before accepting the conclusion:
-
-```markdown
-# Finding: <question answered>
-
-- Status: <DRAFT, REVIEWED, UNDER REVIEW, SUPERSEDED, or WITHDRAWN>.
-- Owner: <person responsible for the finding>.
-- Reviewed: <YYYY-MM-DD and reviewer, or pending>.
-- Plan: <link to the originating question and comparison>.
-- Conclusion: <bounded interpretation of the checked results>.
-- Evidence: <run IDs, analysis revision, and exact output fields or tables>.
-- Conditions: <dataset version, method, baseline, and metric definition>.
-- Limitations: <uncertainty, missing checks, and scope of generalization>.
-- Correction or successor: <dated reason and link, or none>.
-```
+Each finding answers a bounded question using named evidence. Its conditions,
+limitations, owner, and review history make the conclusion interpretable months
+later. The runbook's [finding procedure and template](../examples/agentic_coding/docs/knowledge/research-cycle.md#5-record-a-finding)
+provide the operational record format.
 
 A DRAFT becomes REVIEWED after the responsible person checks the evidence and
 scope. A null or negative result can be REVIEWED when the evidence supports
@@ -915,7 +917,9 @@ not to this documentation repository.
 The guide stores shared example documents under
 `examples/agentic_coding/docs/`; in your project, the equivalent location is
 `docs/`. The shared example folder contains `plans/` and `rules/`
-directories. Create `findings/` and `knowledge/` in your project when needed.
+directories and the research-cycle runbook in `knowledge/`. Adapt that runbook
+into your project's `docs/knowledge/`; create findings, hubs, and history as
+the work needs them.
 It includes architecture and rules examples
 plus a [sample duplicate-ID plan](../examples/agentic_coding/docs/plans/duplicate-sample-ids.md)
 for this section's image-classifier task. Use the templates below to populate
@@ -1080,6 +1084,9 @@ This project trains image classifiers from sample manifests.
 ## Workflow
 
 - Read the architecture, shared constraints, and relevant plan before editing.
+- For research-cycle work, resumption, or handoff, read
+  docs/knowledge/research-cycle.md and follow the relevant stage within the
+  user's authorized scope.
 - State assumptions and distinguish evidence from hypotheses.
 - Make only changes required by the task.
 - Do not commit, submit cluster jobs, or modify datasets unless requested.
@@ -1320,34 +1327,17 @@ can be converted into thin skills that share the same runbook and scripts.
 
 ### Maintain the Research Record
 
-Use this procedure at a handoff that changes a topic's state, when a topic
-closes, after evidence is corrected, and before resuming after a long gap. The
-topic owner maintains the hub and assigns unresolved checks to named people or
-plans. If ownership changes, record the new owner in the hub. For an active
-topic, agree on a review interval appropriate to its pace, such as monthly;
-record the next review date in the hub. This is a project choice, not a deadline
-that automatically changes a finding's validity.
+Record maintenance is part of research work: topic closure, corrected evidence,
+and resumption after a long gap can all change what the next contributor should
+trust. The topic owner chooses a review interval appropriate to the work and
+maintains the hub's ownership and review dates. A review date should describe
+the checks performed, rather than imply every artifact was revalidated.
 
-1. **Check the evidence.** Identify the relevant run records and analysis
-   revisions. Confirm that important artifacts are accessible and match their
-   recorded identities; record failures and checks not performed.
-2. **Review the findings.** Check the conclusion, conditions, and limitations
-   against that evidence. Apply the [finding lifecycle](#finding-lifecycle)
-   when support changes; retain the reason for a rejected approach or null
-   result so it can inform later plans.
-3. **Reconcile task state.** Update each affected plan's status, completed
-   checks, blockers, uncommitted paths, and next action. A topic may be settled
-   while a follow-up task remains open; describe that distinction explicitly.
-4. **Refresh the topic summary.** Update the hub's verdict, open threads,
-   settled decisions, record links, and next action from the checked sources.
-   Record the review date, reviewer, and any unresolved limitation. A review
-   date records what was checked, not a claim that every linked artifact was
-   revalidated. For a topic without a hub, update its plan summary.
-5. **Keep the record navigable.** Check the project README's topic links and
-   the hub's coverage of live plans and findings. Use the
-   [history procedures](#current-state-and-decision-history) when dated material
-   obscures current work. Review changed links and the diff, then hand off the
-   current cycle stage, pending checks, their owners, and the next action.
+Use the runbook's [summary and handoff procedure](../examples/agentic_coding/docs/knowledge/research-cycle.md#6-summarize-and-hand-off)
+and [maintenance procedure](../examples/agentic_coding/docs/knowledge/research-cycle.md#7-maintain-the-record)
+as the operational instructions. They cover evidence availability, finding
+corrections, plan state, topic summaries, and navigation. The human review asks
+whether those records agree and whether remaining uncertainty is visible.
 
 On resumption, a new contributor should be able to trace the hub's conclusion
 to a finding, its runs and analysis, and the originating plan. If that chain is

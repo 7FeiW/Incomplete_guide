@@ -17,6 +17,9 @@ This illustrative project trains image classifiers from sample manifests.
 
 ## Workflow
 
+- For research-cycle work, resumption, or handoff, read
+  [the research-cycle runbook](docs/knowledge/research-cycle.md) and follow the
+  relevant stage within the user's authorized scope.
 - Read the architecture, shared constraints, and relevant plan before editing.
 - State assumptions and distinguish evidence from hypotheses.
 - Make only changes required by the task.

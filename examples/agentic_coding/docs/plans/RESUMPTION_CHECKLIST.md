@@ -4,6 +4,9 @@ Use this checklist at the start of a fresh session or before handing an active
 task to another agent. It is a template for the target project's `docs/plans/`
 directory; replace paths and commands with the project's own record.
 
+- [ ] Read the [research-cycle runbook](../knowledge/research-cycle.md), then
+  the topic hub and relevant findings when they exist. Follow its resumption
+  procedure within the authorized scope.
 - [ ] Read the active plan's status, objective, latest decision, evidence, and
   next action.
 - [ ] Run `git status`, inspect the relevant `git diff`, and run
@@ -13,8 +16,10 @@ directory; replace paths and commands with the project's own record.
 - [ ] Identify mismatches, missing artifacts, stale documentation, and checks
   that were not run.
 - [ ] Report the current state, blockers, and next safe action before editing.
-- [ ] Update the plan to correct any stale state before editing code.
+- [ ] When authorized to edit records, correct stale plan state before editing
+  code. During review-only work, report the proposed correction without writing.
 
 Do not treat a previous chat transcript as evidence. If it contains a decision
 or observed result needed by the next session, verify it against the repository
-or recorded artifacts and then add the compact result to the active plan.
+or recorded artifacts and then add the compact result to the active plan when
+record updates are authorized.

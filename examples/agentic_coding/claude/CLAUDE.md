@@ -1,5 +1,10 @@
 # CLAUDE.md
 
+For research-cycle work, resumption, or handoff, read
+`docs/knowledge/research-cycle.md` from the target project root and follow the
+relevant stage within the user's authorized scope. In this example bundle,
+the [shared runbook](../docs/knowledge/research-cycle.md) sits beside `claude/`.
+
 ## 1. Think Before Coding
 
 **Don't assume. Don't hide confusion. Surface tradeoffs.**
@@ -67,7 +72,8 @@ its recorded evidence with the current code and Git diff.
   `IN PROGRESS`, `BLOCKED`, `COMPLETED`, `ABANDONED`, or `SUPERSEDED`.
 - Mark it `COMPLETED` only when acceptance criteria, required checks, and review
   are satisfied. Record why work was abandoned or link the superseding plan.
-- Retain finished and stopped plans. Do not maintain a separate state document.
+- Retain finished and stopped plans. A topic hub summarizes related plans and
+  findings; each plan remains authoritative for its own task state.
 
 ---
 
