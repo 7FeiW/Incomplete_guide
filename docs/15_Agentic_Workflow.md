@@ -38,6 +38,7 @@ becomes the starting evidence for the next task.
 
 1. [The Idea](#the-idea)
    - [Project Record](#project-record)
+     - [Plan → Development → Experiment → Finding → Summary](#plan--development--experiment--finding--summary)
    - [Agent Guidance](#agent-guidance)
      - [Configure Subagents by Role](#configure-subagents-by-role)
      - [Security and Permissions](#security-and-permissions)
@@ -45,6 +46,7 @@ becomes the starting evidence for the next task.
 2. [Step-by-Step Setup](#step-by-step-setup)
 3. [An Agent-Assisted Task Example](#an-agent-assisted-task-example)
 4. [Reusable Workflows](#reusable-workflows)
+   - [Maintain the Research Record](#maintain-the-research-record)
 5. [Failure Modes and Recovery](#failure-modes-and-recovery)
 6. [Evaluation and Observability](#evaluation-and-observability)
 7. [System Audit](#system-audit)
@@ -130,6 +132,8 @@ stable project knowledge from changing plans and findings:
 | `docs/architecture.md` | Component map | Interfaces, boundaries, data flow | Task narration | Technical lead or designated maintainer | Architecture changes |
 | `docs/knowledge/` | Reusable procedures | Reviewed runbooks and explanations | Raw chat logs | Procedure owner | A practice becomes reusable |
 | `docs/findings/` | Durable conclusions | Supported observations and links to evidence | Unverified claims | Research owner | Review supports a conclusion |
+| `docs/history/` | Archived dated records | Superseded progress notes and handoffs with their original context | The current task state | Task owner | Dated material no longer needed to act |
+| `docs/hubs/` | Topic entry points | Current state and links to records for one research thread | Copies of plans, findings, or histories | Topic owner | A topic gains multiple related records |
 | `docs/plans/` | Task state | Objectives, status, blockers, and validation evidence | Raw chat logs | Task owner | Plan state changes |
 | `docs/rules/` | Shared constraints | Scientific, data-handling, and engineering rules | Tool-session notes | Maintainers | A constraint is adopted or revised |
 
@@ -148,12 +152,59 @@ for setup and navigation, and use `docs/` for detailed project knowledge. This
 keeps the record accessible to humans and agents without tying it to one tool's
 memory format.
 
+#### Plan → Development → Experiment → Finding → Summary
+
+Use this cycle to carry a research topic across sessions. Each stage produces
+evidence or a reviewed record that the next stage can use. A session may stop
+partway through the cycle; record the unfinished stage and next action before
+handing it off.
+
+| Stage | Work | Durable output | Check before moving on |
+| --- | --- | --- | --- |
+| Plan | Read the topic hub and existing findings; define the question, scope, baseline, comparison, and acceptance criteria. | An accepted plan in `docs/plans/`, linked from the hub when one exists. | The responsible person accepts the question, method, and success criteria; unresolved scientific choices are explicit. |
+| Development | Implement the code, tests, configurations, and analysis tools needed by the plan. | Reviewed changes with their revision and validation results linked from the plan. | Required software checks pass; remaining limitations are recorded. Passing tests alone does not establish a research result. |
+| Experiment | Run the planned comparison or analysis using the checked implementation and recorded inputs. | Run records linking commands, resolved configurations, code and environment versions, input provenance, outputs, and execution status. | Outputs are available and checked for completeness; failures, deviations, and checks not run are recorded. |
+| Finding | Interpret the checked outputs against the original question and comparison. | A reviewed finding in `docs/findings/` linking the plan, runs, and analysis. | The conclusion follows from the evidence, with its scope, uncertainty, and limitations preserved. |
+| Summary | Reconcile the topic's current state and choose what happens next. | An updated topic hub, plus the plan's current status and next action. | The summary agrees with the linked records and distinguishes settled conclusions from open threads. |
+
+Development may be unnecessary when existing tools already support the planned
+experiment. A bounded engineering task, such as the duplicate-ID example
+below, may need only regression tests and validation rather than a research
+experiment. Record that distinction in its plan instead of inventing an
+experiment or a scientific finding to fill every stage.
+
+Keep the records connected in both directions: the plan names its runs and
+findings; each run identifies the plan and implementation it tests; each finding
+links its supporting runs and analysis; the hub points to the current plans and
+findings. Use the experiment-record location already established by the project.
+The hub summarizes the topic, while the plan owns task progress, run records own
+execution details and measurements, and findings own the supported conclusions.
+If a summary disagrees with its source, investigate the source and correct the
+summary before using it to plan more work.
+
+Use the [finding lifecycle](#finding-lifecycle) to review conclusions and
+preserve corrections when later evidence changes them.
+
+At each handoff, save run evidence first, update any supported finding, reconcile
+the plan's status, and then refresh the hub if the topic's state changed. Update
+the hub's owner and review date so a returning reader can identify who maintains
+it and when its summary was checked. For a topic without a hub, keep the short
+summary in its plan until multiple related records justify a hub.
+
+The summary feeds the next plan: continue an open thread, propose a follow-up
+experiment, revise the approach, or close the topic with its evidence and reason.
+When returning after a long gap, start at the hub, read the linked current plan
+and findings, and verify the relevant repository state and artifact availability
+before resuming. Move dated narration to history when it obscures this current
+state, preserving the evidence for rejected approaches and null results.
+
 #### Plans and Experiment Records
 
 A plan is the durable record for a task or investigation, from proposal through
 completion or abandonment. Keep its objective, steps, status, progress, evidence,
 open questions, and next action together in `docs/plans/`. Update that document
-as work proceeds; no separate task-state file or project-state index is needed.
+as work proceeds. A topic hub summarizes related tasks; the individual plan
+remains authoritative for its own progress and acceptance criteria.
 
 ##### Task Plans
 
@@ -172,6 +223,138 @@ Update the plan at meaningful checkpoints. Distinguish facts from unresolved
 questions, record validation evidence, and preserve stopped plans with their
 reasons. On resumption, compare the plan with the current Git revision, working
 tree, and linked experiment records.
+
+##### Current State and Decision History
+
+Long-lived projects accumulate dated progress notes, review rounds, superseded
+approaches, and handoffs. Keeping all of that material in the live plan makes
+the next action hard to find; deleting it can erase why a decision, conclusion,
+or scope changed. Keep a short current-state record and a separate, clearly
+labelled history when the project needs both.
+
+The live plan should stand on its own: state the current objective or verdict,
+link to the canonical evidence for important results, identify open questions,
+and name the next check. Do not make a reader reconstruct the present state
+from a diary of old sessions. A dated handoff should record the decision,
+evidence locations, checks completed or not run, unresolved questions, and the
+next action; it should link to the experiment record, finding, or source note
+rather than duplicate it.
+
+When dated material no longer helps someone act on the current task, move it to
+`docs/history/` and link to it from the current plan. Preserve its substantive
+text and original date. Rebase relative links when its directory changes, then
+check each moved link: a link to the old file does not automatically follow a
+heading to its new location. If an old note needs correction, append a dated
+correction or a pointer to the newer record rather than silently rewriting its
+conclusion.
+
+Choose the maintenance operation that matches the problem:
+
+- **Rotate dated material:** keep the objective, acceptance criteria, current
+  rationale, open questions, and next action in the live plan. Move dated
+  progress and review rounds to a named history file, recording the source
+  path, source revision, original dates, and move date. Link the history from
+  the plan and refresh the hub summary.
+- **Merge related records:** create a topic document with a current summary
+  and separately labelled original records. Preserve their dates, verdicts,
+  limitations, and evidence links. Record which source paths and revisions
+  contributed each part; explain any changed heading levels. Mark contradictory
+  conclusions for review rather than choosing one silently.
+- **Retire a record:** first obtain the responsible person's approval and ensure
+  the source is committed with no unrecorded edits. Move open consequences to
+  an active plan. In a history index or successor, record the retired title,
+  status, path, commit containing it, verdict, evidence links, and reason for
+  retirement before removing the source. Preserve rejected approaches and null
+  results with the conditions and reasons that matter for future work.
+
+For every operation, search for inbound links and update live references,
+including the hub's record list. External links cannot be repointed, so retain
+a short redirect note when that compatibility matters. Rebase moved relative
+links and check heading anchors, including duplicate headings after a merge.
+Compare the destination with the source revision: account for every moved
+section and review changes beyond links and declared heading adjustments.
+Check that the live summary still names the verdict, evidence, limitations,
+and next action. Report missing evidence or unresolved discrepancies before
+calling the operation complete.
+
+This organization is optional. A small project may need only its current plan
+and Git history. Add `docs/history/` when dated context repeatedly obscures the
+current task, not as a routine place to store unreviewed agent transcripts.
+
+##### Topic Hubs
+
+When one research question spans several plans, findings, experiments, or
+archived decisions, add one topic hub at `docs/hubs/<topic>.md`. The hub is the
+starting point for a person or fresh agent session: it gives the topic's scope,
+current state, important supported result, open threads, next action, and links
+to every live plan and finding. It is an index and a short current summary, not
+a second copy of the underlying records.
+
+For example, a hub for duplicate sample IDs might contain:
+
+```markdown
+# Duplicate sample IDs
+
+- Owner: <person responsible for this topic>.
+- Summary reviewed: <YYYY-MM-DD and reviewer>.
+- Next review: <agreed date for an active topic, or event trigger>.
+
+## Current state
+
+- Status: <active, blocked, settled, or superseded>.
+- Current conclusion: <brief, evidence-bounded verdict linked to a finding>.
+- Next action: <one concrete check, or none>.
+
+## Open threads
+
+- <question or blocker, owner, and link to its plan>.
+
+## Records
+
+- Plans: [duplicate-ID validation](../plans/duplicate-sample-ids.md).
+- Findings: <link when a supported finding exists>.
+- History: <link to an archived handoff or superseded record, if useful>.
+```
+
+Update the hub when a linked record changes the topic's current state. When a
+thread closes, replace its open-thread entry with a concise settled verdict and
+a link to the supporting record. Keep the record list complete, but do not turn
+the hub into a dated log: move dated narration to the plan or history. Link the
+hub from the project `README.md` when a topic is important enough that a new
+contributor needs to find it before choosing work.
+
+##### Finding Lifecycle
+
+Keep each finding narrow enough to check against named evidence. Use this
+template in `docs/findings/<topic>.md`, replacing the placeholders with verified
+records before accepting the conclusion:
+
+```markdown
+# Finding: <question answered>
+
+- Status: <DRAFT, REVIEWED, UNDER REVIEW, SUPERSEDED, or WITHDRAWN>.
+- Owner: <person responsible for the finding>.
+- Reviewed: <YYYY-MM-DD and reviewer, or pending>.
+- Plan: <link to the originating question and comparison>.
+- Conclusion: <bounded interpretation of the checked results>.
+- Evidence: <run IDs, analysis revision, and exact output fields or tables>.
+- Conditions: <dataset version, method, baseline, and metric definition>.
+- Limitations: <uncertainty, missing checks, and scope of generalization>.
+- Correction or successor: <dated reason and link, or none>.
+```
+
+A DRAFT becomes REVIEWED after the responsible person checks the evidence and
+scope. A null or negative result can be REVIEWED when the evidence supports
+that bounded conclusion. An incomplete or failed run supports a statement
+about the observed failure, not a conclusion that the research idea cannot work.
+
+Mark a finding UNDER REVIEW when a bug, changed input, or conflicting evidence
+calls it into question; flag the affected hub summary at the same time. Record
+the question and assign its investigation to a plan. After review, restore
+REVIEWED with a dated explanation, mark SUPERSEDED with a successor link, or
+mark WITHDRAWN when the conclusion should no longer be used. Preserve the
+original conditions and correction history. A later dataset does not by itself
+invalidate an earlier finding about a different, explicitly recorded dataset.
 
 ##### Resolving Plan Conflicts
 
@@ -209,6 +392,15 @@ status, and output location.
 Keep raw results outside `docs/` and usually outside the Git repository. They may
 live in an artifact store, experiment-tracking system, or other remote service;
 record a stable path or identifier without storing credentials.
+
+Before relying on an old finding, check that its required inputs, outputs, and
+analysis remain accessible and correspond to the recorded versions or checksums
+where available. Record the check date and any missing artifacts in the linked
+plan or finding; distinguish evidence that cannot currently be rechecked from
+evidence shown to be wrong. Assign recovery work and flag the hub's limitation
+when the missing material affects its conclusion or next action. Follow
+[Research Data and Run Outputs](02_Project_Structure.md#research-data-and-run-outputs)
+for durable storage rather than treating an output path as a preservation plan.
 
 Do not pass complete raw datasets, logs, or result collections directly to an
 LLM. Build version-controlled tools or scripts that load, validate, and
@@ -649,7 +841,7 @@ workflow below provide places to keep that compact record.
 Transcripts may be stale. Resume work from repository evidence:
 
 ```text
-1. Read the current task plan.
+1. Read the topic hub, if one exists, then the current task plan and findings.
 2. Inspect git status and the relevant diff.
 3. Compare the repository with assumptions in the plan.
 4. Report any mismatch before making changes.
@@ -858,6 +1050,8 @@ Read the repository instructions, docs/architecture.md,
 docs/rules/data-validation.md, and docs/plans/duplicate-sample-ids.md.
 Inspect src/project/dataset.py, tests/test_dataset.py, and git status.
 Summarize the duplicate-ID task, validation commands, and permitted changes.
+If a topic hub exists, read it and the findings relevant to this task, and
+compare its summary with the linked records.
 Cite the files you read and flag any mismatch. Do not edit files yet.
 ```
 
@@ -940,6 +1134,14 @@ links to any experiment records:
 Do not store ephemeral narration or the entire chat transcript. Preserve only
 information another person or fresh session needs to continue correctly.
 
+For research tasks, follow the
+[research cycle](#plan--development--experiment--finding--summary): preserve run
+records, review findings against their evidence, and update the topic hub after
+reconciling the plan. Use [record maintenance](#maintain-the-research-record)
+for the checks and ownership at each transition. For this engineering example,
+record the verified validation behavior without claiming an effect on classifier
+performance.
+
 ### 7. Hand Off
 
 A useful handoff is short and evidence-based. Fill in this template from the
@@ -972,6 +1174,7 @@ Start a fresh session and send:
 
 ```text
 Read the repository instructions and docs/plans/duplicate-sample-ids.md.
+If the task belongs to a topic hub, read that hub and its current findings too.
 Compare the recorded progress and evidence with Git and the current
 implementation. Report what was verified, what remains unresolved, and the next
 action, citing evidence. Do not edit files.
@@ -1062,6 +1265,41 @@ configuration. See
 The example's legacy [`commands/`](../examples/agentic_coding/claude/commands/)
 can be converted into thin skills that share the same runbook and scripts.
 
+### Maintain the Research Record
+
+Use this procedure at a handoff that changes a topic's state, when a topic
+closes, after evidence is corrected, and before resuming after a long gap. The
+topic owner maintains the hub and assigns unresolved checks to named people or
+plans. If ownership changes, record the new owner in the hub. For an active
+topic, agree on a review interval appropriate to its pace, such as monthly;
+record the next review date in the hub. This is a project choice, not a deadline
+that automatically changes a finding's validity.
+
+1. **Check the evidence.** Identify the relevant run records and analysis
+   revisions. Confirm that important artifacts are accessible and match their
+   recorded identities; record failures and checks not performed.
+2. **Review the findings.** Check the conclusion, conditions, and limitations
+   against that evidence. Apply the [finding lifecycle](#finding-lifecycle)
+   when support changes; retain the reason for a rejected approach or null
+   result so it can inform later plans.
+3. **Reconcile task state.** Update each affected plan's status, completed
+   checks, blockers, uncommitted paths, and next action. A topic may be settled
+   while a follow-up task remains open; describe that distinction explicitly.
+4. **Refresh the topic summary.** Update the hub's verdict, open threads,
+   settled decisions, record links, and next action from the checked sources.
+   Record the review date, reviewer, and any unresolved limitation. A review
+   date records what was checked, not a claim that every linked artifact was
+   revalidated. For a topic without a hub, update its plan summary.
+5. **Keep the record navigable.** Check the project README's topic links and
+   the hub's coverage of live plans and findings. Use the
+   [history procedures](#current-state-and-decision-history) when dated material
+   obscures current work. Review changed links and the diff, then hand off the
+   current cycle stage, pending checks, their owners, and the next action.
+
+On resumption, a new contributor should be able to trace the hub's conclusion
+to a finding, its runs and analysis, and the originating plan. If that chain is
+incomplete, record the gap and investigate it before relying on the conclusion.
+
 ## Failure Modes and Recovery
 
 Use a short, recorded recovery loop: stop the affected write, preserve the
@@ -1109,6 +1347,8 @@ Audit the same layers regardless of which LLM agent is used:
 | Instructions | Which repository and user instruction files were loaded, in what order?                |
 | Knowledge    | Does every required fact resolve to a current, shared source?                          |
 | Plans        | Can a new human or agent identify each task's status, goal, evidence, and next action? |
+| Topic hubs   | Does each current summary agree with its linked plans and findings, with an owner and review date? |
+| Evidence     | Are the runs and analysis behind each finding still identifiable and accessible? |
 | Skills       | Which reusable workflows are discoverable, and are their inputs and outputs explicit?  |
 | Subagents    | Which roles exist, and which model, effort, and tools does each one use?               |
 | Permissions  | Which actions are allowed, prompted, sandboxed, or forbidden?                          |
@@ -1130,7 +1370,8 @@ audit: can the agent locate the duplicate-ID plan, explain exact string matching
 and identify the actual test evidence? If you add the skill, also verify that its
 wrapper resolves to `docs/knowledge/validate-manifest.md`.
 
-Audit the workflow periodically:
+Assign the topic owner to run [record maintenance](#maintain-the-research-record)
+at the agreed interval and event triggers. During the broader system audit:
 
 - remove stale or duplicated knowledge;
 - promote useful local memory into version-controlled documentation;
