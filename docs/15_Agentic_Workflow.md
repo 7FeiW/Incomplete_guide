@@ -159,6 +159,31 @@ evidence or a reviewed record that the next stage can use. A session may stop
 partway through the cycle; record the unfinished stage and next action before
 handing it off.
 
+```mermaid
+flowchart LR
+    P["Plan<br/>Question and criteria"] -->|Accepted plan| D["Development<br/>Code and tests"]
+    D -->|Checked implementation| E["Experiment<br/>Recorded runs"]
+    E -->|Checked evidence and human review| F["Finding<br/>Supported conclusion"]
+    F --> S["Summary<br/>Topic hub and next action"]
+    S -.->|Next question| P
+    E -.->|Bug or implementation gap| D
+    P -.->|Existing tools suffice| E
+
+    classDef plan fill:#DBEAFE,stroke:#2563EB,color:#111827
+    classDef work fill:#DCFCE7,stroke:#16A34A,color:#111827
+    classDef evidence fill:#EDE9FE,stroke:#7C3AED,color:#111827
+    classDef summary fill:#FEF3C7,stroke:#D97706,color:#111827
+    class P plan
+    class D work
+    class E,F evidence
+    class S summary
+```
+
+**Figure 3. The research cycle.** Solid arrows show the main progression;
+dashed arrows show reuse, rework, and the next cycle. Review the evidence before
+accepting a finding. Refresh the summary at a handoff even when the work has not
+reached a finding, recording the unfinished stage and any failed checks.
+
 | Stage | Work | Durable output | Check before moving on |
 | --- | --- | --- | --- |
 | Plan | Read the topic hub and existing findings; define the question, scope, baseline, comparison, and acceptance criteria. | An accepted plan in `docs/plans/`, linked from the hub when one exists. | The responsible person accepts the question, method, and success criteria; unresolved scientific choices are explicit. |
@@ -289,6 +314,34 @@ starting point for a person or fresh agent session: it gives the topic's scope,
 current state, important supported result, open threads, next action, and links
 to every live plan and finding. It is an index and a short current summary, not
 a second copy of the underlying records.
+
+```mermaid
+flowchart TB
+    R["Project README<br/>Find a topic"] --> H["Topic hub<br/>Current summary, owner, and next action"]
+    H --> P["Plans<br/>Task progress and acceptance criteria"]
+    H --> F["Findings<br/>Reviewed conclusions and limitations"]
+    H --> A["History<br/>Dated decisions and original context"]
+    P --> C["Versioned implementation<br/>Code, tests, and configuration"]
+    P --> E["Run records<br/>Execution details and measurements"]
+    F --> E
+    E --> C
+    E --> O["Stored artifacts<br/>Inputs, outputs, and analysis"]
+
+    classDef entry fill:#FEF3C7,stroke:#D97706,color:#111827
+    classDef record fill:#DBEAFE,stroke:#2563EB,color:#111827
+    classDef evidence fill:#EDE9FE,stroke:#7C3AED,color:#111827
+    classDef history fill:#F3F4F6,stroke:#4B5563,color:#111827
+    class R,H entry
+    class P,C record
+    class F,E,O evidence
+    class A history
+```
+
+**Figure 4. Follow a topic back to its evidence.** Arrows represent links or
+recorded references, rather than execution order. Each record owns the details
+named in its box; the hub holds the current summary. On resumption, follow the
+relevant references and check that required artifacts remain accessible.
+Artifact storage follows the project's existing layout.
 
 For example, a hub for duplicate sample IDs might contain:
 
@@ -441,7 +494,7 @@ flowchart TB
     class F finding
 ```
 
-**Figure 3.** Read from top to bottom: recorded inputs define the run, and scripts
+**Figure 5.** Read from top to bottom: recorded inputs define the run, and scripts
 turn stored outputs into compact evidence for analysis and review. Raw results
 remain in their storage location; supported findings enter the project record.
 
@@ -686,7 +739,7 @@ flowchart TB
     class D outcome
 ```
 
-**Figure 4.** A staged subagent workflow routes planning, design, and audit to a
+**Figure 6.** A staged subagent workflow routes planning, design, and audit to a
 more capable read-only reasoner. One or more lower-cost workers implement
 independent, bounded parts of the accepted plan before their results are
 combined. Each worker can have a different role, model, tool set, and permission
