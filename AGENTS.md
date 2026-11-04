@@ -12,6 +12,34 @@ Markdown guide to practical Python computational-research workflows.
 
 ## Working Rules
 
+### Orchestrate with Subagents
+
+- Delegate implementation work for code, configuration, and documentation to
+  subagents. The main agent coordinates and does not implement delegated work;
+  it reviews every returned diff, runs the relevant validation, and decides
+  whether the result meets the task.
+  Directly answer quick questions and perform a single lookup when delegation
+  would add overhead without useful parallel work.
+- Split larger tasks into bounded assignments with clear file or behavior
+  scope. Run independent assignments in parallel; keep dependent changes
+  ordered. Choose an inexpensive model for mechanical edits and searches, a
+  mid-tier model for most implementation, and the strongest available model
+  for subtle model or loss mathematics, difficult debugging, cross-module
+  design, or work that a less capable agent could not complete.
+- Give each subagent a self-contained brief with the goal, permitted files,
+  applicable `AGENTS.md` files and the rules they link to, required environment
+  and interpreter, expected report contents, and validation expectations. Name
+  the project's actual interpreter or environment from its instructions. For
+  example, a POSIX virtual environment may use `.venv/bin/python`, with the
+  Windows equivalent `.venv\Scripts\python.exe`; do not assume an environment
+  exists or replace a documented environment with an unverified one.
+- Before accepting or handing back work, inspect every diff, check that changes
+  stay within scope, and run the relevant validation end to end. Report actual
+  failures and unrun checks clearly; do not claim success without observed
+  evidence. Do not commit unless the user requests it.
+- See [Orchestrate with Subagents](docs/15_Agentic_Workflow.md#orchestrate-with-subagents)
+  for the human-facing workflow.
+
 ### Non-negotiable Writing Rules
 
 1. Never fabricate citations. If a required citation is unknown, add a

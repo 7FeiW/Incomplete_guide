@@ -1,8 +1,9 @@
 # Agentic Research Workflow: Knowledge, Rules, and Plans
 
-This is the human guide to designing and reviewing the workflow. The companion
-[Research Cycle: Agent Runbook](../examples/agentic_coding/docs/knowledge/research-cycle.md)
-provides the operational instructions to adapt into a research project.
+This is the human guide to designing and reviewing the workflow. Companion
+[development](../examples/agentic_coding/docs/knowledge/development-cycle.md) and
+[research](../examples/agentic_coding/docs/knowledge/research-cycle.md) agent
+runbooks provide the operational instructions to adapt into a project.
 
 This section follows a sample project that trains image classifiers from sample
 manifests. The task is to reject duplicate sample IDs before constructing a
@@ -43,9 +44,12 @@ becomes the starting evidence for the next task.
 1. [The Idea](#the-idea)
    - [Human Guide and Agent Runbook](#human-guide-and-agent-runbook)
    - [Project Record](#project-record)
+     - [Choose a Cycle](#choose-a-cycle)
+     - [Plan → Develop → Validate → Summarize](#plan--develop--validate--summarize)
      - [Plan → Development → Experiment → Finding → Summary](#plan--development--experiment--finding--summary)
    - [Agent Guidance](#agent-guidance)
      - [Configure Subagents by Role](#configure-subagents-by-role)
+       - [Orchestrate with Subagents](#orchestrate-with-subagents)
      - [Security and Permissions](#security-and-permissions)
    - [Local Context](#local-context)
 2. [Step-by-Step Setup](#step-by-step-setup)
@@ -71,7 +75,7 @@ project records.
 ### Human Guide and Agent Runbook
 
 Use two reading paths for the same workflow. This section explains the design,
-tradeoffs, diagrams, and adoption choices. The companion runbook gives agents
+tradeoffs, diagrams, and adoption choices. The companion runbooks give agents
 the inputs, stage procedures, record updates, checks, and stopping conditions.
 Plans, findings, topic hubs, and experiment records remain shared evidence that
 people review and agents consult.
@@ -79,7 +83,8 @@ people review and agents consult.
 | Document | Audience and role | Location after adoption |
 | --- | --- | --- |
 | This guide | People choosing and reviewing the workflow | Reference material; link from the project's documentation if useful |
-| [Agent runbook](../examples/agentic_coding/docs/knowledge/research-cycle.md) | Agents executing the agreed cycle; people inspecting its procedure | `docs/knowledge/research-cycle.md` |
+| [Development runbook](../examples/agentic_coding/docs/knowledge/development-cycle.md) | Agents implementing and checking software or documentation changes | `docs/knowledge/development-cycle.md` |
+| [Research runbook](../examples/agentic_coding/docs/knowledge/research-cycle.md) | Agents conducting planned experiments and recording supported findings | `docs/knowledge/research-cycle.md` |
 | Agent entry point | Tells an agent when to read the runbook and project constraints | Root `AGENTS.md` or `CLAUDE.md` |
 | Project records | People and agents tracking the same tasks and evidence | Existing plans, findings, hubs, and experiment storage |
 
@@ -181,6 +186,41 @@ Keep each fact in one canonical file and link to it elsewhere. Use `README.md`
 for setup and navigation, and use `docs/` for detailed project knowledge. This
 keeps the record accessible to humans and agents without tying it to one tool's
 memory format.
+
+#### Choose a Cycle
+
+Choose the cycle by the outcome the task must establish:
+
+| Outcome | Cycle | Typical evidence |
+| --- | --- | --- |
+| A bug is fixed, a feature works, behavior is preserved during refactoring, or documentation is corrected | Plan → develop → validate → summarize | Tests, relevant checks, and a reviewed diff |
+| A research question is answered under stated conditions | Plan → development → experiment → finding → summary | Recorded runs, checked analysis, and a reviewed interpretation |
+
+Use the development cycle for the duplicate-ID example in this section. When
+software work enables research, link it to the research plan and use its checked
+implementation in the experiment stage. A passing regression test establishes
+the tested validation behavior; a claim about classifier performance needs
+separate experimental evidence.
+
+#### Plan → Develop → Validate → Summarize
+
+The development cycle gives routine engineering work a clear stopping point:
+the requested behavior is implemented, proportionate checks are complete, and
+the result is ready for the project's required review or handoff.
+
+| Stage | Purpose | Output |
+| --- | --- | --- |
+| Plan | Define the desired behavior, constraints, affected files, and acceptance checks. | A short task plan; a durable plan for work that spans sessions or contributors. |
+| Develop | Implement the change and update relevant tests and documentation. | Focused changes with their rationale. |
+| Validate | Check behavior, compatibility, and the final diff against the plan. | Observed check results and explicit limits or pending review. |
+| Summarize | Explain the outcome and leave enough state for review or resumption. | A handoff and updated plan or existing topic hub when needed. |
+
+Failed checks return the task to development; changed requirements return it to
+planning. Small fixes can use a short task summary. Longer work benefits from a
+durable plan, and a topic hub becomes useful when several related tasks need one
+entry point. The [development agent runbook](../examples/agentic_coding/docs/knowledge/development-cycle.md)
+contains the operational steps and handoff format. Committing, releasing, and
+deploying follow the project's workflow and the user's authorized scope.
 
 #### Plan → Development → Experiment → Finding → Summary
 
@@ -568,6 +608,66 @@ Check the current documentation for model names, supported reasoning levels, and
 configuration fields before adapting the examples below. Both products change
 these frequently.
 
+##### Orchestrate with Subagents
+
+For implementation work that changes code, configuration, or documentation,
+make the main agent the orchestrator: it scopes the work, delegates changes,
+reviews the results, and verifies the combined outcome. It does not implement
+the changes itself. Answer quick questions and perform single lookups directly.
+
+Split implementation into bounded tasks with explicit file ownership and
+acceptance checks. Run independent tasks in parallel when their inputs are
+ready and their writes do not overlap. Sequence dependent tasks and assign
+shared files to one worker at a time. A small implementation task can use one
+worker; it still needs the orchestrator's review.
+
+Select a model for each task using a project routing policy such as this one.
+The names are examples of tiers to adapt to the models available in your
+environment, rather than a statement about current availability or measured
+performance:
+
+| Task | Starting tier and example |
+| --- | --- |
+| Mechanical edits and bounded searches | Inexpensive model, such as Haiku |
+| Most coding and routine implementation | Mid-tier model, such as Sonnet |
+| Subtle model or loss mathematics, tricky debugging, cross-module design, or a task a cheaper agent failed to complete | Strongest model, such as Opus |
+
+Give every worker a self-contained brief. Include the goal, permitted files,
+dependencies, acceptance checks, and applicable rules reached through the
+project's `AGENTS.md`. For this guide repository, start with
+[`AGENTS.md`](../AGENTS.md) and its linked editorial rules. Include the actual
+environment and command context, plus a requirement to preserve unrelated work
+and leave changes uncommitted unless the user requested commits.
+
+For example, adapt this brief before sending it:
+
+```text
+Goal: <bounded outcome and acceptance criteria>.
+Files: <files this worker owns; related files to read; paths it must not edit>.
+Rules: read AGENTS.md and <applicable linked rules and scoped instructions>.
+Dependencies: <ready inputs; tasks that must finish first>.
+Environment: work from the project root. Use .venv/bin/python for Python
+commands in this POSIX example; adapt to the project's documented interpreter.
+Checks: <exact relevant commands and expected behavior, not invented output>.
+Preserve unrelated changes. Do not commit unless the user requested it.
+Report: changed files and rationale; commands, exit codes, and observed results;
+failures, checks not run, remaining concerns, and the location of the final diff.
+```
+
+The interpreter path is an example for a project with a prepared POSIX virtual
+environment; it does not assert that this repository has one or replace the
+sample project's documented environment below.
+
+Before accepting a worker's result, returning it for revision, or handing it to
+the user, the orchestrator must read every diff, run the relevant checks, and
+inspect their results. Request corrections or escalate a failed task to a
+stronger worker when needed. Then verify the
+combined result end to end against the original request, including interactions
+between tasks, using the checks described under [Validate](#5-validate).
+Report actual failures and checks that could not run; a worker's completion
+message alone does not establish success. Keep the final handoff explicit about
+what changed, what was verified, and what remains unresolved.
+
 ##### Codex Subagent Roles
 
 The following current Codex example sets a lower-cost default for spawned
@@ -695,13 +795,15 @@ prompt, or audit step.
 
 ##### Using the Roles
 
-Use the roles in stages rather than asking both to edit concurrently:
+Use the roles in stages, with independent workers running in parallel:
 
 ```text
 Have reasoner inspect the task and return a read-only plan with risks and checks.
-After I accept the plan, assign each independent, bounded work package to a
-worker with a matching role, such as implementation, testing, documentation, or
+After I accept the plan, have the main agent orchestrate without implementing.
+Assign each independent, bounded work package to a worker with a matching role,
+such as implementation, testing, documentation, or
 data review. Give each role only the model, tools, and permissions it needs.
+Run independent packages in parallel with distinct file ownership.
 Then have reasoner audit the combined result against the accepted plan and
 report findings without editing files.
 ```
@@ -748,20 +850,19 @@ combined. Each worker can have a different role, model, tool set, and permission
 scope. Deterministic checks and a human decision gate each revision or handoff.
 
 Keep the worker's task narrow enough that tests, linting, type checks, or another
-observable acceptance check can detect mistakes. Use parallel subagents first
-for independent, read-heavy work; simultaneous write-heavy agents can create
-conflicts and coordination overhead. Each subagent performs its own model and
-tool work, so adding agents can increase total token use even when the worker's
-model is cheaper.
+observable acceptance check can detect mistakes. Run independent tasks in
+parallel; serialize overlapping writes and dependent work. Each subagent
+performs its own model and tool work, so adding agents can increase total token
+use even when the worker's model is cheaper.
 
-Choose the coordination pattern to fit the dependency and write-conflict risk,
-rather than using subagents by default:
+Within the implementation delegation policy above, choose the coordination
+pattern to fit dependencies and write-conflict risk:
 
 | Pattern | Use when | Avoid when | Example |
 | --- | --- | --- | --- |
-| Orchestrator-workers | Planning precedes independent implementation | The task is tiny or strictly sequential | Main agent plans; workers implement bounded packages |
+| Orchestrator-workers | Implementation needs bounded workers | The request is a quick question or single lookup | Main agent orchestrates; workers implement bounded packages |
 | Sequential pipeline | Each output is an input to the next step | Steps are independent | Specification → design → code → test |
-| Parallel fan-out/gather | Investigation is independent and read-heavy | Concurrent writes would conflict | Repository audit or multi-file search |
+| Parallel fan-out/gather | Tasks are independent with distinct file ownership | Concurrent writes would conflict | Repository audit or independent code and documentation changes |
 | Generator-critic | Quality matters more than latency | Cost or latency is critical | Code or plan review |
 | Hierarchical | A large task has separable sub-goals | The team or repository is small | Multi-module migration |
 
@@ -917,7 +1018,7 @@ not to this documentation repository.
 The guide stores shared example documents under
 `examples/agentic_coding/docs/`; in your project, the equivalent location is
 `docs/`. The shared example folder contains `plans/` and `rules/`
-directories and the research-cycle runbook in `knowledge/`. Adapt that runbook
+directories and both cycle runbooks in `knowledge/`. Adapt the relevant runbook
 into your project's `docs/knowledge/`; create findings, hubs, and history as
 the work needs them.
 It includes architecture and rules examples
@@ -1084,9 +1185,12 @@ This project trains image classifiers from sample manifests.
 ## Workflow
 
 - Read the architecture, shared constraints, and relevant plan before editing.
-- For research-cycle work, resumption, or handoff, read
-  docs/knowledge/research-cycle.md and follow the relevant stage within the
-  user's authorized scope.
+- For implementation, orchestrate bounded subagents, review every diff, run
+  relevant checks, and verify the combined result before handing it off.
+- For software or documentation work, read docs/knowledge/development-cycle.md.
+  For experiments and scientific findings, read docs/knowledge/research-cycle.md.
+  Follow the relevant stage within the user's authorized scope, including at
+  resumption and handoff.
 - State assumptions and distinguish evidence from hypotheses.
 - Make only changes required by the task.
 - Do not commit, submit cluster jobs, or modify datasets unless requested.
@@ -1095,10 +1199,14 @@ This project trains image classifiers from sample manifests.
 The project record and agent entry point are now ready. Continue with
 [An Agent-Assisted Task Example](#an-agent-assisted-task-example) to run and hand
 off the duplicate-ID task.
+When adapting the entry point, use [Orchestrate with Subagents](#orchestrate-with-subagents)
+for task splitting, model routing, and worker briefs.
 
 ## An Agent-Assisted Task Example
 
-The following lifecycle keeps knowledge, rules, and plans synchronized.
+The following development-cycle example keeps knowledge, rules, and plans
+synchronized. It expands plan → develop → validate → summarize into prompts
+that a person can use to delegate and review the duplicate-ID change.
 
 ### 1. Orient
 
@@ -1153,17 +1261,21 @@ other collaborators.
 
 ### 4. Implement
 
-Make the smallest change that produces a testable result. After each meaningful
-increment, inspect the diff and run the narrowest relevant check. Do not combine
-a scientific change, dependency upgrade, and broad refactor into one increment.
+Have a worker make the smallest change that produces a testable result. As the
+orchestrator, inspect its diff and run the narrowest relevant checks after each
+meaningful increment. Do not combine a scientific change, dependency upgrade,
+and broad refactor into one increment.
 
 After reviewing the plan, send:
 
 ```text
-Implement the accepted duplicate-ID plan using the shared data-validation rules.
-First add a regression test and run it to demonstrate the missing validation.
-Confirm it fails for that reason, then implement the fix and run the checks in
-the plan. Preserve unrelated changes. Update the plan with observed results,
+Orchestrate implementation of the accepted duplicate-ID plan using the shared
+data-validation rules. Delegate the changes to a bounded worker; do not implement
+them yourself. Review every worker diff, run relevant checks, then verify the
+combined result against the plan before returning it.
+Have the worker first add a regression test and run it to demonstrate the missing
+validation. Confirm it fails for that reason, then have it implement the fix and
+run the checks in the plan. Preserve unrelated changes. Update the plan with observed results,
 including failures and checks you could not run. Leave changes uncommitted.
 ```
 
@@ -1227,8 +1339,8 @@ Plan and repository:
 
 Review the diff and actual test output. Keep the plan IN PROGRESS or BLOCKED if
 verification or review is incomplete. Once reviewed and complete, mark the plan
-COMPLETED and commit the reviewed code, tests, and records using the project's
-normal Git workflow.
+COMPLETED. Leave the reviewed code, tests, and records uncommitted unless the
+user requested a commit through the project's normal Git workflow.
 
 Start a fresh session and send:
 

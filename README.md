@@ -64,9 +64,11 @@ Below are the documents in the `docs/` folder (click to open):
 ## Editorial Workflow
 
 Section 15 provides the [human guide](docs/15_Agentic_Workflow.md#human-guide-and-agent-runbook)
-to the research workflow. Its companion [agent runbook](examples/agentic_coding/docs/knowledge/research-cycle.md)
-contains the adaptable operational steps for plan → development → experiment →
-finding → summary. Both use the same project records.
+to the workflow. Its companion [development runbook](examples/agentic_coding/docs/knowledge/development-cycle.md)
+covers plan → develop → validate → summarize; the
+[research runbook](examples/agentic_coding/docs/knowledge/research-cycle.md)
+covers plan → development → experiment → finding → summary. Both use the same
+project records.
 
 This guide uses a lightweight, repository-specific writing workflow for agent
 assistance. See the [editorial instructions](editorial/README.md) for the

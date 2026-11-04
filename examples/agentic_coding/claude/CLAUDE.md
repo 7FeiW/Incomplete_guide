@@ -1,9 +1,11 @@
 # CLAUDE.md
 
-For research-cycle work, resumption, or handoff, read
-`docs/knowledge/research-cycle.md` from the target project root and follow the
-relevant stage within the user's authorized scope. In this example bundle,
-the [shared runbook](../docs/knowledge/research-cycle.md) sits beside `claude/`.
+For software or documentation work, read `docs/knowledge/development-cycle.md`
+from the target project root. For experiments and scientific findings, read
+`docs/knowledge/research-cycle.md`. Follow the relevant stage within the user's
+authorized scope, including at resumption and handoff. In this example bundle,
+the [development runbook](../docs/knowledge/development-cycle.md) and
+[research runbook](../docs/knowledge/research-cycle.md) sit beside `claude/`.
 
 ## 1. Think Before Coding
 

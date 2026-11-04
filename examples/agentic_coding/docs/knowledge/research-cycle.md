@@ -80,9 +80,9 @@ itself conflicts, record the competing observations and the decision needed.
 3. Link the implementation revision or uncommitted diff from the plan. Passing
    tests establishes only the behavior they check, not a research conclusion.
 
-Skip development when existing checked tools suffice. For a bounded engineering
-task, record its validation outcome without inventing a research experiment or
-scientific finding.
+Skip development when existing checked tools suffice. For bounded engineering
+work, use the [development cycle](development-cycle.md) and link its validation
+outcome here when it supports the planned experiment.
 
 ## 4. Experiment
 
