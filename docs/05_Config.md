@@ -1,30 +1,50 @@
 # Configuration Files
 
-Configuration files are an effective way to track parameter setups and experiment configurations in your code base, ensuring reproducibility, clarity, and modularity. This practice allows you to separate code logic from experiment parameters, making it easier to modify, share, and understand experiments without directly altering source code.
+Configuration files track experiment parameters separately from source code.
+Keeping parameters out of code makes runs easier to modify, share, and
+reproduce without editing source files.
 
 ## What Belongs in a Configuration File
 
 In general, store mutable experiment parameters in configuration files. Common
 examples include:
 
-- **Paths to Input and Output Files:** Specify locations for datasets, model checkpoints, logs, and output results so that file management is consistent and easily adjustable between environments.
-- **Experiment Metadata:** Information like experiment name, description, random seed for reproducibility, and version info for code or data.
-- **Model Parameters:** Model architecture details, hyperparameters such as learning rate, batch size, number of epochs, dropout rates, optimizer choices, etc.
-- **Data Parameters:** Details about data splits, preprocessing options, augmentation settings, or sample sizes that might vary between runs.
-- **Training and Evaluation Settings:** Such as training schedules, early stopping criteria, metric names, evaluation intervals.
-- **Environment and Hardware Settings:** GPU/CPU usage flags, number of workers/threads, and other execution environment details.
-- **Debugging and Logging Options:** Verbosity level, log file paths, and whether to save intermediate results.
-- **Random Seeds and Reproducibility Controls:** To make sure experiments can be repeated reliably.
-- **External Service Credentials (if necessary):** Stored securely or referenced indirectly (such as API keys or database credentials), ideally outside version-controlled config files.
-- **Configuration for Experiment Variants:** Ability to override or extend base configs for different experimental setups or environments (hierarchical config support).
-- **Validation and Type Checking:** Include schema or validation rules so configs are verified before running experiments to avoid errors.
-- **Documentation or Comments within Configs:** Useful especially for YAML, to clarify what each parameter controls.
-- **Version and Dependency Information:** Details on code versions, dataset versions, or library dependencies to support experiment reproducibility.
-- **Flags for Feature Toggles or Optional Modules:** To switch on/off certain parts of the code or models easily.
+- **Paths to input and output files:** Locations for datasets, model
+  checkpoints, logs, and output results so file management stays consistent and
+  adjustable across environments.
+- **Experiment metadata:** Experiment name, description, random seed for
+  reproducibility, and version information for code or data.
+- **Model parameters:** Architecture details and hyperparameters such as
+  learning rate, batch size, number of epochs, dropout rates, and optimizer
+  choices.
+- **Data parameters:** Data splits, preprocessing options, augmentation
+  settings, and sample sizes that vary between runs.
+- **Training and evaluation settings:** Training schedules, early stopping
+  criteria, metric names, and evaluation intervals.
+- **Environment and hardware settings:** GPU/CPU usage flags, number of workers
+  or threads, and other execution-environment details.
+- **Debugging and logging options:** Verbosity level, log file paths, and
+  whether to save intermediate results.
+- **Random seeds and reproducibility controls:** Seed values and determinism
+  flags so experiments can be repeated reliably.
+- **External service credentials (if necessary):** References to secrets (such
+  as API keys or database credentials) stored securely outside version-controlled
+  config files.
+- **Configuration for experiment variants:** Overrides or extensions to a base
+  config for different experimental setups or environments (hierarchical config
+  support).
+- **Validation and type checking:** Schema or validation rules so configs are
+  checked before running experiments.
+- **Documentation or comments within configs:** Inline notes (especially in
+  YAML) that clarify what each parameter controls.
+- **Version and dependency information:** Code versions, dataset versions, or
+  library dependencies recorded for reproducibility.
+- **Feature toggles or optional modules:** Flags to turn parts of the code or
+  model on or off.
 
 ## Configuration File Formats
 
-Two popular text formats for configuration files are JSON and YAML.
+Two common text formats for configuration files are JSON and YAML.
 
 ### JSON Example
 
@@ -50,11 +70,11 @@ Two popular text formats for configuration files are JSON and YAML.
     "optimizer": "adam"
   }
 }
-
 ```
+
 JSON is a widely used format with built-in support in Python. It does not
-support comments, which can reduce readability for manual editing but makes the
-syntax predictable to parse.
+support comments, which can reduce readability for manual editing, but its
+syntax is predictable to parse.
 
 ### YAML Example
 
@@ -78,11 +98,17 @@ training:
   learning_rate: 0.001
   optimizer: adam
 ```
-YAML is designed primarily for human readability and uses indentation to structure data, which makes it easier to read and write by hand, especially for configuration files. It supports comments (using #), which is useful for documenting configurations directly.
+
+YAML uses indentation to structure data, which makes it easier to read and edit
+by hand. It also supports comments (using `#`) for documenting parameters
+directly.
 
 ## Load and Validate Configurations
 
 ### Load JSON and YAML Files
+
+Python includes `json` in the standard library; loading YAML files requires a
+third-party package such as PyYAML.
 
 ```python
 import json
@@ -113,81 +139,85 @@ print("YAML Config:", yaml_config)
 
 ### Use a Base Configuration for Default Values
 
-Using a template configuration file for default values is a practice to standardize experiment setups, provide sensible defaults, and reduce duplication. This template can be a "base" config that your experiments start from, and you then override or extend it for specific runs or environments.
+A base configuration file stores default values shared across experiments,
+which reduces duplication and keeps setups consistent. Individual runs then
+override only the parameters that change.
 
-1. Create a base configuration file, such as `config-defaults.yaml`.
+1. Create a base configuration file, such as `config-defaults.yaml`:
 
-```yaml
-experiment:
-  name: default_experiment
-  seed: 12345
+   ```yaml
+   experiment:
+     name: default_experiment
+     seed: 12345
 
-data:
-  train_path: data/train.csv
-  val_path: data/val.csv
-  batch_size: 64
-  shuffle: true
+   data:
+     train_path: data/train.csv
+     val_path: data/val.csv
+     batch_size: 64
+     shuffle: true
 
-model:
-  type: resnet50
-  dropout: 0.5
+   model:
+     type: resnet50
+     dropout: 0.5
 
-training:
-  epochs: 50
-  learning_rate: 0.001
-  optimizer: adam
+   training:
+     epochs: 50
+     learning_rate: 0.001
+     optimizer: adam
 
-logging:
-  verbosity: info
-  save_checkpoints: true
-  checkpoint_dir: checkpoints/
-```
-2. Create an experiment-specific override, such as `config-exp-1.yaml`.
+   logging:
+     verbosity: info
+     save_checkpoints: true
+     checkpoint_dir: checkpoints/
+   ```
 
-```yaml
-experiment:
-  name: experiment1
+2. Create an experiment-specific override, such as `config-exp-1.yaml`:
 
-training:
-  epochs: 100
-  learning_rate: 0.0005
-```
+   ```yaml
+   experiment:
+     name: experiment1
 
-3. Load and merge the base configuration and overrides in Python.
+   training:
+     epochs: 100
+     learning_rate: 0.0005
+   ```
 
-You can use libraries like PyYAML and deepmerge or tools like OmegaConf or Hydra that support config composition and overrides.
-```python
-import yaml
-from copy import deepcopy
+3. Load and merge the base configuration and overrides in Python. You can use
+   PyYAML with a recursive merge helper, or libraries such as `deepmerge`,
+   OmegaConf, or Hydra that support config composition and overrides:
 
-def merge_dicts(base, override):
-    """Recursively merge two dictionaries, with override taking precedence."""
-    result = deepcopy(base)
-    for k, v in override.items():
-        if k in result and isinstance(result[k], dict) and isinstance(v, dict):
-            result[k] = merge_dicts(result[k], v)
-        else:
-            result[k] = v
-    return result
+   ```python
+   import yaml
+   from copy import deepcopy
 
-# Load defaults
-with open('config-defaults.yaml', 'r') as f:
-    defaults = yaml.safe_load(f)
+   def merge_dicts(base, override):
+       """Recursively merge two dictionaries, with override taking precedence."""
+       result = deepcopy(base)
+       for k, v in override.items():
+           if k in result and isinstance(result[k], dict) and isinstance(v, dict):
+               result[k] = merge_dicts(result[k], v)
+           else:
+               result[k] = v
+       return result
 
-# Load experiment-specific overrides
-with open('config-exp-1.yaml', 'r') as f:
-    overrides = yaml.safe_load(f)
+   # Load defaults
+   with open('config-defaults.yaml', 'r') as f:
+       defaults = yaml.safe_load(f)
 
-# Merge configs
-merged_config = merge_dicts(defaults, overrides)
+   # Load experiment-specific overrides
+   with open('config-exp-1.yaml', 'r') as f:
+       overrides = yaml.safe_load(f)
 
-print("Merged Config:")
-print(merged_config)
-```
+   # Merge configs
+   merged_config = merge_dicts(defaults, overrides)
 
-## What to Ask an LLM AGNET
+   print("Merged Config:")
+   print(merged_config)
+   ```
 
-Avoid: “Fix my configuration.”
+## What to Ask an LLM Agent
+
+Avoid: "Fix my configuration."
 
 Ask instead:
 
@@ -199,3 +229,4 @@ irreproducible. Identify precedence rules and any ambiguity between defaults and
 overrides. Propose a minimal plan with example validation cases. Do not change
 values, rewrite configuration files, or start runs until I approve the plan.
 ```
+

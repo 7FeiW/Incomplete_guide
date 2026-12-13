@@ -58,11 +58,11 @@ docstrings. Follow its guidance unless the project documents a different style.
 
 <!-- TODO: Add practical docstring and type-hint examples. -->
 
-## What to Ask an LLM AGNET
+## What to Ask an LLM Agent
 
-Avoid: “Clean up the code style.”
+Avoid: "Clean up the code style."
 
-Ask instead:
+Ask instead (replacing `<scope>` with the target files or directories):
 
 ```text
 Inspect the Python files in <scope> and the repository's documented conventions.

@@ -2,13 +2,13 @@
 
 Research code often moves between Windows, macOS, Linux, and HPC systems. This
 section explains how to keep paths, commands, environments, encodings, and
-tests portable across those environments.
+tests portable across those systems.
 
 <!-- TODO: Add practical cross-platform guidance and examples. -->
 
-## What to Ask an LLM AGNET
+## What to Ask an LLM Agent
 
-Avoid: “Make this run everywhere.”
+Avoid: "Make this run everywhere."
 
 Ask instead:
 

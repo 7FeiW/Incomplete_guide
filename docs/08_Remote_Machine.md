@@ -6,22 +6,25 @@ below target Linux-based high-performance computing (HPC) systems.
 
 ## Deploy and Run on Remote Compute
 
-### Access to Git Repo
+### Configure SSH Access to a Git Repository
 
-1. Create a different SSH key `mykey2` and add it to your Bitbucket account:
-   - For Bitbucket, URL: <https://bitbucket.org/account/settings/ssh-keys/>
-   - In case you need help on how to create a key: <https://support.atlassian.com/bitbucket-cloud/docs/configure-ssh-and-two-step-verification/>
-2. Upload to `~/.ssh/` directory and change file permission to 600 using `chmod 600 mykey2`.
-3. Edit `~/.ssh/config` (create one if not there):
+1. Create a separate SSH key (for example, `mykey2`) and add the public key to your Git hosting account:
+   - For Bitbucket, add the key in [Bitbucket SSH keys settings](https://bitbucket.org/account/settings/ssh-keys/).
+   - For key-creation instructions, see [Atlassian's SSH configuration guide](https://support.atlassian.com/bitbucket-cloud/docs/configure-ssh-and-two-step-verification/).
+2. Copy the private key to `~/.ssh/` on the remote machine and restrict its permissions to `600` using `chmod 600 ~/.ssh/mykey2`.
+3. Edit `~/.ssh/config` (create it if it does not exist):
    - For Bitbucket:
-     ```bash
+
+     ```text
      Host bitbucket.org
      HostName bitbucket.org
      IdentityFile ~/.ssh/mykey2
      IdentitiesOnly yes
      ```
-   - For GitHub, change this text to:
-     ```bash
+
+   - For GitHub, use:
+
+     ```text
      Host github.com
      HostName github.com
      IdentityFile ~/.ssh/mykey2
@@ -30,15 +33,15 @@ below target Linux-based high-performance computing (HPC) systems.
 
 ## Digital Research Alliance of Canada
 
-This document gives a short, practical overview of the national research-computing organizations and common workflows you will encounter on Canadian HPC resources, plus quick examples for finding software and using containers with Apptainer.
+This section gives a short overview of Canadian national research-computing resources and common workflows for finding software and running containers with Apptainer.
 
 ### What Is the Alliance?
 
-The Digital Research Alliance of Canada (often shortened to the Alliance or AllianceCan) is the national organization that provides advanced research computing (HPC), cloud, storage, and support services for academic research across Canada. 
+The Digital Research Alliance of Canada (often shortened to the Alliance or AllianceCan) is the national organization that provides advanced research computing, cloud, storage, and support services for academic research across Canada.
 
 ### Find Software and Libraries
 
-On this HPC systems you typically do not install system-wide packages yourself. Instead, software is provided through a module system (Environment Modules or Lmod).
+On these HPC systems, you typically do not install system-wide packages yourself. Instead, software is provided through a module system (Environment Modules or Lmod).
 
 - List available modules:
 
@@ -58,12 +61,14 @@ module spider python
 module load python/3.12
 ```
 
-- standard enveriment, this is the one loaded by default 
+- Load the standard environment (loaded by default):
+
 ```bash
 module load StdEnv/2023
 ```
 
-- cuda module - which is NOT required with pytorch as pytorch use pip installed cuda package
+- Load a CUDA module (not required for PyTorch when PyTorch uses its pip-installed CUDA packages):
+
 ```bash
 module load cuda/12.9
 ```
@@ -72,11 +77,12 @@ module load cuda/12.9
 
 For details, see the [Alliance Python documentation](https://docs.alliancecan.ca/wiki/Python).
 
-### Apptainer
+### Run Containers with Apptainer
 
 Apptainer (formerly Singularity) is the container runtime commonly used on HPC systems because it runs containers without requiring root privileges and integrates with shared filesystems and batch schedulers.
 
 Basic concepts:
+
 - Images: typically `.sif` (Singularity Image Format) files.
 - Execution: run commands inside an image with `apptainer exec` or open an interactive shell with `apptainer shell`.
 
@@ -94,7 +100,7 @@ apptainer exec image.sif python script.py
 apptainer shell image.sif
 ```
 
-- Bind host directories into the container (common on HPC):
+- Bind host directories into the container (common on HPC; replace `/home/youruser/data` with your host path):
 
 ```bash
 apptainer exec --bind /home/youruser/data:/data image.sif python /data/script.py
@@ -107,6 +113,7 @@ apptainer pull docker://python:3.9
 ```
 
 Notes on building images:
+
 - `apptainer build image.sif docker://...` can create an image from a Docker source but often requires root; many centers provide remote or service-based builders.
 - If you cannot build on the cluster, build locally (or use `apptainer pull`) and transfer the `.sif` file to the HPC system.
 
@@ -118,9 +125,9 @@ module load apptainer
 apptainer exec --bind $HOME/data:/data image.sif python /data/script.py
 ```
 
-## What to Ask an LLM AGNET
+## What to Ask an LLM Agent
 
-Avoid: “Run this on the cluster.”
+Avoid: "Run this on the cluster."
 
 Ask instead:
 

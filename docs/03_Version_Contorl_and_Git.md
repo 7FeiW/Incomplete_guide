@@ -1,6 +1,6 @@
 # Version Control and Git
 
-> “I’m not a great programmer; I’m just a good programmer with great tools.” — Linus Torvalds
+> "I'm not a great programmer; I'm just a good programmer with great tools." - Linus Torvalds
 
 ## Table of Contents
 
@@ -12,7 +12,7 @@
     - [Choosing Your Next Step](#choosing-your-next-step)
     - [Workflow for One Researcher](#workflow-for-one-researcher)
         - [Commit Small, Meaningful Changes](#commit-small-meaningful-changes)
-        - [Use Tags for “Published” States](#use-tags-for-published-states)
+        - [Use Tags for "Published" States](#use-tags-for-published-states)
     - [Workflow for a Team](#workflow-for-a-team)
         - [Branching Model](#branching-model)
         - [Pull Request](#pull-request)
@@ -20,13 +20,13 @@
 - [Why Not Use a Feature-Based Workflow?](#why-not-use-a-feature-based-workflow)
 - [Why Not Use GitHub Flow?](#why-not-use-github-flow)
 - [Further Reading and Tools](#further-reading-and-tools)
-- [What to Ask an LLM AGNET](#what-to-ask-an-llm-agnet)
+- [What to Ask an LLM Agent](#what-to-ask-an-llm-agent)
 
 ## Git Clients and Extensions
 
-- **Git (CLI)** — the canonical tool; learn the core commands below.
-- **[Fork](https://git-fork.com/)** — graphical Git client.
-- **[GitLens](https://marketplace.visualstudio.com/items?itemName=eamodio.gitlens)** — Git extension for Visual Studio Code.
+- **Git (CLI)**: The canonical tool; learn the core commands below.
+- **[Fork](https://git-fork.com/)**: Graphical Git client.
+- **[GitLens](https://marketplace.visualstudio.com/items?itemName=eamodio.gitlens)**: Git extension for Visual Studio Code.
 
 ## Essential Git Commands
 
@@ -53,9 +53,9 @@ Research projects share many needs with other software projects, but their miles
 - Temporary isolation for changes that could break the shared baseline.
 - Tags for the code states used at scientific milestones.
 
-### What is a Git Branch?
+### What Is a Git Branch?
 
-A **branch** in Git is essentially a lightweight movable pointer to a commit. As you make commits on a branch, its pointer moves forward automatically. This guide calls the main development branch `main`; the initial name depends on Git's version and configuration. When creating a new repository, `git init -b main` explicitly selects that name. See the [Git initialization documentation](https://git-scm.com/docs/git-init).
+A **branch** in Git is a lightweight movable pointer to a commit. As you make commits on a branch, its pointer moves forward automatically. This guide calls the main development branch `main`; the initial name depends on Git's version and configuration. When creating a new repository, `git init -b main` explicitly selects that name. See the [Git initialization documentation](https://git-scm.com/docs/git-init).
 
 Think of it as a separate line of development. You can create a new branch to work on a new feature or fix a bug without affecting the main codebase. Once your work is done, you can merge that branch back into the main branch.
 
@@ -63,10 +63,10 @@ Think of it as a separate line of development. You can create a new branch to wo
 
 In research, a branch can isolate code changes needed to test a hypothesis or experiment. Runs that only change configuration values do not necessarily need separate branches.
 
-- **`main` branch**: Your stable baseline code that always runs.
+- **`main` branch**: Your stable, runnable baseline code.
 - **Feature branch**: A specific experiment (e.g., `experiment/new-loss-function`, `idea/transformer-backbone`).
 
-This isolation lets you develop an idea without changing the shared baseline. Merge useful code after checking it. If an idea fails, retain any code and run records needed to explain the result before discarding the branch. Personally, I recommend using a branch when a change could break the existing codebase or when multiple people work on the project.
+This isolation lets you develop an idea without changing the shared baseline. Merge useful code after checking it. If an idea fails, retain any code and run records needed to explain the result before discarding the branch. A practical default is to use a branch when a change could break the existing codebase or when multiple people work on the project.
 
 ### Choosing Your Next Step
 
@@ -91,7 +91,7 @@ flowchart TD
     L --> M
 ```
 
-For runs that only vary configuration values, a separate branch may be unnecessary. Keep the configuration and code revision with each run's records. See [Use Tags for “Published” States](#use-tags-for-published-states) for what to preserve alongside a milestone tag.
+For runs that only vary configuration values, a separate branch may be unnecessary. Keep the configuration and code revision with each run's records. See [Use Tags for "Published" States](#use-tags-for-published-states) for what to preserve alongside a milestone tag.
 
 ### Workflow for One Researcher
 
@@ -116,9 +116,9 @@ Commit small, meaningful changes often and use concise, descriptive messages. Ex
 - `Implement LR sweep experiment`
 - `Update methods text in manuscript`
 
-Avoid vague messages like “fix stuff” or “update file”.
+Avoid vague messages like "fix stuff" or "update file".
 
-#### Use Tags for “Published” States
+#### Use Tags for "Published" States
 
 A **tag** is a named reference to a particular point in Git history, usually a commit. Think of it as a bookmark for a version you want to find again: `v0.1-preprint` can identify the code used for a preprint submission. Creating a tag names an existing commit; it does not create a new code snapshot or capture uncommitted edits or external datasets.
 
@@ -141,7 +141,7 @@ gitGraph LR:
 
 The `experiment` branch starts at B and adds C and D while `main` adds E. Merge commit F joins both histories and is tagged `v1.0-paper`. After the next commit, `main` points to G, while the preprint tag still identifies B and the paper tag still identifies F. The experiment branch, if retained after merging, still points to D. The branch labels identify development lanes in this figure; tags label specific commits.
 
-Git supports **lightweight tags**, which are simply named references, and **annotated tags**, which also record the tagger's identity, date, and a message. Use annotated tags for scientific milestones when that context is useful; the examples below create them with `-a` and supply their messages with `-m`. See [Tagging in Pro Git](https://git-scm.com/book/en/v2/Git-Basics-Tagging).
+Git supports **lightweight tags**, which are plain named references, and **annotated tags**, which also record the tagger's identity, date, and a message. Use annotated tags for scientific milestones when that context is useful; the examples below create them with `-a` and supply their messages with `-m`. See [Tagging in Pro Git](https://git-scm.com/book/en/v2/Git-Basics-Tagging).
 
 When creating a named tag without an explicit commit argument, Git targets `HEAD`, the currently checked-out commit. See the [Git tag documentation](https://git-scm.com/docs/git-tag).
 
@@ -226,13 +226,11 @@ For teams adopting this workflow:
 - Tag important analysis states.
 - Use issues to track tasks and bugs.
 
-
 ## Why Not Use a Feature-Based Workflow?
 
 Feature branches are compatible with the workflow above. The useful comparison is how long changes remain isolated and how much work accumulates before review. Short, focused branches support frequent integration; branches that diverge for weeks may require more reconciliation and larger reviews.
 
 Git Flow is a distinct model with separate development and release-related branches, not a synonym for feature branches. Its additional structure may help projects maintaining versioned releases, but also adds branches and merge paths to manage. Use it when those release needs justify the maintenance burden. See the [original Git Flow description and its author's subsequent guidance](https://nvie.com/posts/a-successful-git-branching-model/).
-
 
 ## Why Not Use GitHub Flow?
 
@@ -246,9 +244,9 @@ Use it when pull requests help the team discuss and check changes. Keep branches
 - [Pro Git book](https://git-scm.com/book/en/v2).
 - [pre-commit](https://pre-commit.com/).
 
-## What to Ask an LLM AGNET
+## What to Ask an LLM Agent
 
-Avoid: “Fix my Git repository.”
+Avoid: "Fix my Git repository."
 
 Ask instead:
 

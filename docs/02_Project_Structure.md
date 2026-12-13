@@ -8,7 +8,7 @@
 4. [General Best Practices](#general-best-practices)
 5. [Working with SLURM](#working-with-slurm)
 6. [Working with Apptainer](#working-with-apptainer)
-7. [What to Ask an LLM AGNET](#what-to-ask-an-llm-agnet)
+7. [What to Ask an LLM Agent](#what-to-ask-an-llm-agent)
 
 Projects vary in goals, lifecycles, and complexity. Choose a structure that aligns with the primary purpose of the project rather than forcing a single canonical layout. Below are three common research project setups, each optimized for different use cases.
 
@@ -212,7 +212,7 @@ Keep small provenance records and retrieval instructions in Git. Large datasets 
 
 * Use a `tests/` directory for unit tests.
 * Prefer `pytest` for modern, flexible test workflows.
-* Highly recommended for mathematically verifiable or rule‑based tasks.
+* Highly recommended for mathematically verifiable or rule-based tasks.
 
 ### Environment Setup
 
@@ -284,9 +284,11 @@ An [Apptainer definition file](https://apptainer.org/docs/user/latest/definition
 
 Document the input and output paths the run helper exposes inside the container, along with its prerequisites. See [Writing Definition Files](13_Apptainer_Compute_Canada.md#writing-definition-files) and [Binding Directories and Data](13_Apptainer_Compute_Canada.md#binding-directories-and-data) for details. Storage paths, modules, and resource settings in that section are site-specific examples.
 
-## What to Ask an LLM AGNET
+---
 
-Avoid: “Reorganize my project.”
+## What to Ask an LLM Agent
+
+Avoid: "Reorganize my project."
 
 Ask instead:
 
