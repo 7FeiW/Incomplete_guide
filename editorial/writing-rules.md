@@ -11,7 +11,7 @@ two documents conflict.
 - Write for research programmers with varied software-engineering experience.
 - Preserve the guide's practical Python research-workflow focus. Present
   project-specific paths, commands, policies, and resource limits only as
-  clearly labelled examples.
+  clearly labeled examples.
 
 ## Evidence and Technical Meaning
 
@@ -25,6 +25,13 @@ two documents conflict.
   distinction between observed results, assumptions, examples, and hypotheses.
 - Mark unavailable evidence with a descriptive HTML TODO comment; do not fill a
   citation gap from memory.
+- Check meaning after simplification. When tightening prose, keep prerequisites,
+  version and platform conditions, the comparison basis, caveats, and the
+  difference between a tested result and an expectation.
+- Ask the author when the intended recommendation or correct technical phrasing
+  cannot be established from the repository or supplied evidence.
+- Keep figure changes within the scope of the task, following the figure rule in
+  `AGENTS.md`.
 
 ## Editing and Review
 

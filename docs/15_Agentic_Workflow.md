@@ -576,6 +576,28 @@ Keep detailed or frequently changing information in the shared project record.
 The entry point should tell the agent where the authoritative information lives
 and when to read it, rather than duplicate it.
 
+#### Keep Persistent Instructions Stable
+
+Avoid changing `AGENTS.md` after every task or isolated failure. Frequent edits
+have two costs:
+
+- **Less prompt-cache reuse.** When an agent includes these instructions in a
+  cached prompt prefix, changing them can prevent reuse from the changed point
+  onward, increasing input-processing cost and latency. This depends on how the
+  client loads the file and the provider's caching behavior; it does not mean
+  every edit clears the entire cache. See
+  [OpenAI's prompt-caching documentation](https://developers.openai.com/api/docs/guides/prompt-caching).
+- **One-off events becoming global rules.** An agent may turn a local workaround
+  or a single failed attempt into a permanent instruction for unrelated tasks.
+  For example, one slow test run is not enough reason to tell every future
+  session to skip that test suite.
+
+Keep temporary constraints in the task request or local notes, and record shared
+workarounds in the relevant project record. Revise persistent instructions when
+a requirement is durable or a recurring problem justifies a general rule.
+Review the evidence and scope before promoting a local lesson into `AGENTS.md`;
+correct inaccurate or obsolete instructions promptly.
+
 #### Scoped Instructions
 
 Use scoped instructions only for language-, directory-, or task-specific rules.
@@ -614,6 +636,15 @@ For implementation work that changes code, configuration, or documentation,
 make the main agent the orchestrator: it scopes the work, delegates changes,
 reviews the results, and verifies the combined outcome. It does not implement
 the changes itself. Answer quick questions and perform single lookups directly.
+
+Use delegation to isolate task context as well as divide the work. Keep detailed
+searches, intermediate attempts, and large tool outputs in the worker's session;
+return a concise report with evidence paths and unresolved issues. This avoids
+spending the main conversation's token budget on material it does not need for
+coordination and review. [Claude Code's subagent documentation](https://code.claude.com/docs/en/sub-agents)
+describes this context-isolation benefit. The worker still consumes tokens, and
+briefing and reviewing it add overhead, so preserving main-session context is
+not a guarantee of lower total token use.
 
 Split implementation into bounded tasks with explicit file ownership and
 acceptance checks. Run independent tasks in parallel when their inputs are

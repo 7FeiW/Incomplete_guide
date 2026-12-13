@@ -72,3 +72,30 @@ in the affected section instead.
 - Source location: "File Locations," "File Format," "Frontmatter Fields," "Model Field Values," "Tool Access Control," and "Context Isolation" on the subagents page; "Available Model Aliases" and "Subagent Model Configuration" on the model-configuration page.
 - Checked: 2026-09-15.
 - Limits or follow-up: Model aliases, frontmatter fields, and environment-variable names change between releases; recheck both pages before adapting the example.
+
+## Prompt caching and stable agent instructions
+
+- Guide locations: `docs/14_Programming_with_LLM_Agents.md` and
+  `docs/15_Agentic_Workflow.md`, "Keep Persistent Instructions Stable."
+- Claim supported: Prompt caching reuses a matching prompt prefix; changing
+  included instructions can prevent reuse from the changed point onward and
+  reduce the associated input-cost and latency savings.
+- Source: [OpenAI prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching).
+- Source location: "Why prompt caching matters" and "What is the prompt cache?"
+- Checked: 2026-12-13.
+- Limits or follow-up: The source describes OpenAI API caching, not every agent
+  client's loading of `AGENTS.md`. The effect of a file edit depends on whether
+  and where the changed text enters a cacheable prompt prefix; it does not
+  necessarily discard an existing cache entry.
+
+## Subagents and context isolation
+
+- Guide locations: `docs/14_Programming_with_LLM_Agents.md`, "Keep Context Focused
+  and Compact," and `docs/15_Agentic_Workflow.md`, "Orchestrate with Subagents."
+- Claim supported: Subagents can keep detailed work out of the main context;
+  their own requests still consume usage.
+- Source: [Claude Code subagents](https://code.claude.com/docs/en/sub-agents).
+- Source location: Introduction, "Create custom subagents."
+- Checked: 2026-12-13.
+- Limits or follow-up: Context inheritance and reporting vary by client; this
+  supports the workflow recommendation, not a claim of lower total token cost.

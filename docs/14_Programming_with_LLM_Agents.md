@@ -291,6 +291,14 @@ available, and check the compacted handoff against them before relying on it for
 a consequential change: a summary can omit a qualification or an unresolved
 question.
 
+Use a subagent for a bounded investigation that would otherwise fill the main
+conversation with search results, file contents, or logs. Keep that detailed
+work in the worker's context and request concise findings, evidence paths, and
+unresolved questions. This preserves the main agent's context budget for
+decisions and review; delegation does not guarantee lower total token use.
+See [section 15's subagent workflow](15_Agentic_Workflow.md#orchestrate-with-subagents)
+for the handoff and validation requirements.
+
 #### Copilot Example
 
 GitHub Copilot uses `.github/copilot-instructions.md` for general repository
@@ -341,6 +349,19 @@ lives. Guide section 15 explains how to organize them without duplication.
 Keep shared rules in `docs/rules/` and have each agent's entry point direct it to
 the relevant files. The [shared rules examples](../examples/agentic_coding/docs/rules/)
 illustrate this content; tool-specific instruction files provide the entry points.
+
+#### Keep Persistent Instructions Stable
+
+Do not rewrite `AGENTS.md` after every task or isolated failure. If its text is
+part of a cached prompt prefix, edits can reduce prompt-cache reuse, depending
+on the client and provider. Frequent edits also invite an agent to turn a
+one-off workaround into a global rule that affects unrelated tasks.
+
+Keep temporary constraints in the task request or local notes. Change persistent
+rules when the requirement is durable, and review the evidence and scope before
+accepting an agent's proposed instruction change. Correct obsolete rules promptly.
+See [section 15's guidance on stable instructions](15_Agentic_Workflow.md#keep-persistent-instructions-stable)
+for the caching details and an example of overgeneralizing a local failure.
 
 ### Task Requests
 
