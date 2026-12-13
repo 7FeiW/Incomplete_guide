@@ -2,7 +2,9 @@
 
 ## What is this
 
-This is repository of documents for Python-based computational research. This is a incomplete guide (and very working in progress) for python research codebase from research scientist and programer's perspective.
+This guide covers practical workflows for Python-based computational research
+from a research scientist's and programmer's perspective. It is incomplete and
+remains a work in progress.
 
 ## Adopt This Guide with Codex or Claude Code
 
@@ -17,15 +19,15 @@ workflow, and report:
 
 - which guidance is already in use;
 - which recommendations fit and why;
-- which recommendations need adaptation or do not fit, with the project-specific
-  constraints; and
+- which recommendations need adaptation or do not fit, and which project-specific
+  constraints explain why; and
 - a small, ordered adoption plan, including proposed files, changes, and checks.
 
 Require the agent to ask for your approval before it edits the target project.
 Review the assessment and choose the parts to adopt; then ask the agent to make
 only those approved changes and show the resulting diff and validation results.
 
-For example:
+For example, replace `<url>` with the target project's repository URL:
 
 ```text
 Read FW's Incomplete Guide to Python Research Codebase and inspect this project from <url>
@@ -42,7 +44,7 @@ for project instructions, rules, and plans.
 
 ## Docs
 
-Below are the documents in the `docs/` folder (click to open):
+Read the sections in order, or choose the ones relevant to your project:
 
 - [Coding Convention](docs/01_Coding_Convention.md)
 - [Project Structure](docs/02_Project_Structure.md)

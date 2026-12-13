@@ -1,10 +1,16 @@
 # Python Environments and Packaging
 
-This guide explains practical ways to manage Python environments and install your project during development. It compares `pip` and `conda`, covers `venv` and `virtualenv`, shows how to use `requirements.txt`, `pyproject.toml`, and `environment.yml`, outlines cross-platform pitfalls, and notes considerations for HPC systems.
+Use this section to choose a Python environment, record dependencies, and
+install your project during development. It compares `pip` and `conda`, covers
+environment and packaging files, and explains considerations for cross-platform
+and high-performance computing (HPC) workflows.
 
 ## What Is a Python Environment?
 
-A Python environment is an isolated runtime containing a specific Python interpreter, installed libraries, and environment-specific settings (such as `PATH` and environment variables). It determines which Python executable and package versions your code uses.
+A Python environment is an isolated runtime containing a specific Python
+interpreter, installed libraries, and environment-specific settings, such as
+`PATH` and environment variables. It determines which Python executable and
+package versions your code uses.
 
 Using an isolated environment prevents package-version conflicts between projects, which makes development, testing, and deployment safer and more reproducible.
 
@@ -104,7 +110,8 @@ An editable install requires packaging metadata (in `pyproject.toml`, `setup.cfg
 
 ## `pyproject.toml` vs `requirements.txt`
 
-Quick guidance:
+Choose dependency files according to the project's packaging and deployment
+needs:
 
 - Prefer `pyproject.toml` for new projects. It is the modern standard (PEP 518 and PEP 621), keeps project metadata and dependencies together, and works with tools such as `uv`, Poetry, PDM, and Hatch.
 - Keep `requirements.txt` for legacy workflows, simple Docker base installs, or deployment systems that expect a flat list.
@@ -156,7 +163,9 @@ uv export --format requirements-txt > requirements.txt
 pip install -e '.[dev]'
 ```
 
-As a rule of thumb, author and lock dependencies in `pyproject.toml` with a tool-specific lock file, and generate `requirements.txt` only when an external system requires it.
+As a rule of thumb, declare dependencies in `pyproject.toml`, lock them with a
+tool-specific lock file, and generate `requirements.txt` only when an external
+system requires it.
 
 ### Why Use `pyproject.toml` for Reusable Projects
 
@@ -165,7 +174,8 @@ As a rule of thumb, author and lock dependencies in `pyproject.toml` with a tool
 - Easier reuse: once published (or referenced by version control), other projects can depend on a versioned release instead of copying code or relying on a raw `requirements.txt`.
 - Supports optional dependency groups (extras) and tool-managed lock files, which `requirements.txt` alone does not model.
 
-Example of another project's `pyproject.toml` depending on this project when published as `myapp`:
+After publishing this project as `myapp`, another project can declare it as a
+dependency in `pyproject.toml`:
 
 ```toml
 [project]
@@ -177,7 +187,7 @@ dependencies = [
 ]
 ```
 
-Or reference it via Git while iterating:
+During development, you can instead reference the project through Git:
 
 ```toml
 [project]
@@ -270,7 +280,8 @@ Watch for these differences when supporting Windows, macOS, and Linux:
 
 ## Working on HPC Systems
 
-High-performance computing (HPC) environments often have site-specific setups, including module systems, restricted network access, and shared filesystems:
+HPC environments often have site-specific setups, including module systems,
+restricted network access, and shared filesystems:
 
 - Check your cluster's documentation before creating environments. Many clusters use Environment Modules (`module load python`) or Lmod.
 - You may not be able to install system-wide packages or run `conda` installers without approval.
@@ -291,7 +302,7 @@ Consult your cluster's user guide before setting up an environment; site-specifi
 ## Troubleshooting Common Problems
 
 - "No wheel available": try `conda install` (if available) or install system build tools (such as `build-essential` and compilers).
-- Strange errors after mixing `pip` and `conda`: recreate the environment and install `conda` packages first, then `pip` packages.
+- Errors after mixing `pip` and `conda`: recreate the environment and install `conda` packages first, then `pip` packages.
 - SSL or proxy certificate errors: configure the organization's approved certificate bundle with `--cert <certificate-bundle.pem>` or `PIP_CERT`, or use an approved HTTPS package mirror. Replace `<certificate-bundle.pem>` with the bundle's path. Avoid using `--trusted-host` as a routine fix, because it permits connections without valid HTTPS verification. See [pip's certificate guidance](https://pip.pypa.io/en/stable/topics/https-certificates/) and [the trusted-host option](https://pip.pypa.io/en/stable/cli/pip/#cmdoption-trusted-host). For offline installation, obtain the required packages through the site's documented process; changing certificate settings does not provide network access.
 - `PATH` issues where scripts are not found: verify that the environment's `bin` (Unix) or `Scripts` (Windows) directory is on `PATH` after activation.
 

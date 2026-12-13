@@ -2,6 +2,12 @@
 
 > "I'm not a great programmer; I'm just a good programmer with great tools." - Linus Torvalds
 
+<!-- TODO: Verify the wording and attribution of the Linus Torvalds quotation against an authoritative source. -->
+
+Use Git to track code changes, review contributions, and identify the code used
+at research milestones. Choose the workflow below that fits a solo project or
+a team.
+
 ## Table of Contents
 
 - [Git Clients and Extensions](#git-clients-and-extensions)
@@ -30,7 +36,7 @@
 
 ## Essential Git Commands
 
-Here are the essential commands to get started:
+Use these commands as a reference when working with Git:
 
 - **`git init`**: Initialize a new Git repository.
 - **`git clone <url>`**: Clone a repository into a new directory.
@@ -46,7 +52,8 @@ Here are the essential commands to get started:
 
 ## Git Workflows for Research Projects
 
-Research projects share many needs with other software projects, but their milestones may be figures, models, datasets, or papers rather than production deployments. Choose a workflow that supports:
+Research milestones may be figures, models, datasets, or papers rather than
+production deployments. Choose a workflow that supports:
 
 - Repeated experiment and revision cycles.
 - Frequent integration of useful code changes.
@@ -57,7 +64,9 @@ Research projects share many needs with other software projects, but their miles
 
 A **branch** in Git is a lightweight movable pointer to a commit. As you make commits on a branch, its pointer moves forward automatically. This guide calls the main development branch `main`; the initial name depends on Git's version and configuration. When creating a new repository, `git init -b main` explicitly selects that name. See the [Git initialization documentation](https://git-scm.com/docs/git-init).
 
-Think of it as a separate line of development. You can create a new branch to work on a new feature or fix a bug without affecting the main codebase. Once your work is done, you can merge that branch back into the main branch.
+Think of a branch as a separate line of development. You can create a branch to
+work on a feature or fix a bug without affecting the main codebase. Once the
+work is done, you can merge that branch back into the main branch.
 
 ### Aligning Branches with Research Ideas
 
@@ -175,7 +184,8 @@ Frequent integration may reduce the size of merge conflicts and make review easi
 
 This default uses no separate `develop` branch. A deployment requirement alone does not require one. Add a separate integration or maintenance branch only when the project has a specific need, and document its purpose and merge direction as an alternative workflow.
 
-For a collaborating team:
+The diagram shows how two researchers contribute changes through separate
+branches and PRs, then tag the integrated code at a milestone:
 
 ```mermaid
 flowchart TB

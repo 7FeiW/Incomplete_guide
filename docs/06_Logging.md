@@ -3,13 +3,10 @@
 Logs record events, errors, and system behavior. Together with the configuration,
 they also help preserve enough context to interpret and reproduce an experiment.
 
-Separate "results logs" from "running logs" in your research logging structure.
-Results logs provide concise summaries of experiment outcomes, making it easy to
-compare or aggregate results across experiments. Running logs capture detailed
-events and diagnostics for investigating issues and understanding execution in
-depth. Because running logs tend to be large and verbose, keeping them separate
-from results logs streamlines storage and analysis and makes experiment outcomes
-easier to query and review.
+Separate "results logs" from "running logs". Results logs summarize experiment
+outcomes for comparison or aggregation across experiments. Running logs capture
+detailed events and diagnostics for investigating execution. Keeping verbose
+running logs separate makes experiment outcomes easier to query and review.
 
 ## Results Logs
 
@@ -23,6 +20,8 @@ easier to query and review.
 - **Recommended format:** Use a structured, machine-readable format such as
   JSON, CSV, or Parquet when results will be aggregated later.
 - **Example results log:**
+
+  This illustrative record shows the format; its values are not measured results.
 
   ```json
   {
@@ -50,8 +49,7 @@ easier to query and review.
 ## Running Logs
 
 - **Purpose:** Record events, errors, warnings, and detailed steps that occur
-  during experiment execution for troubleshooting, debugging, and understanding
-  experiment internals.
+  during experiment execution to help diagnose problems and understand behavior.
 - **Typical content:**
   - Training and validation progress (loss and accuracy per epoch or batch).
   - Warnings about data, resource limits, or anomalies.
@@ -60,6 +58,8 @@ easier to query and review.
 - **Recommended format:** Use JSON Lines or a structured plain-text format that
   supports filtering by log level (`INFO`, `WARNING`, `ERROR`, `DEBUG`).
 - **Example running log:**
+
+  These illustrative messages are not output from an observed run.
 
   ```text
   2025-07-30 13:00:00 [INFO] ExperimentStarted: experiment_id=exp042
@@ -92,13 +92,13 @@ Use logging levels consistently:
      - `"GPU memory almost full, switching to CPU for final epoch"`
 3. **Error Tier**
    - **Purpose:** Record serious problems that result in experiment failures,
-     crashes, or loss of results. These records are needed for post-mortem
-     analysis and fixing issues.
+     crashes, or loss of results. Use these records to investigate failures and
+     fix their causes.
    - **Examples:**
      - `"Error: Unable to load model checkpoint at epoch 10"`
      - `"Exception: OutOfMemoryError during training phase"`
 4. **Debug/Detail Tier**
-   - **Purpose:** Capture granular, step-by-step outputs for diagnosis. These
+   - **Purpose:** Capture detailed, step-by-step outputs for diagnosis. These
      messages help explain complex behavior but are very verbose, so enable
      them only during active debugging.
    - **Examples:**

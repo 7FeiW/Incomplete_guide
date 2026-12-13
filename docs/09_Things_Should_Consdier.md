@@ -1,13 +1,13 @@
 # Additional Research Code Considerations
 
-This section collects practical concerns that apply across a research codebase
-but do not belong to one of the more focused sections.
+This section is a placeholder for practical concerns that apply across a research
+codebase but do not belong to one of the more focused sections.
 
 <!-- TODO: Define and document the remaining considerations. -->
 
-## What to Ask an LLM AGNET
+## What to Ask an LLM Agent
 
-Avoid: “Review my research code.”
+Avoid: "Review my research code."
 
 Ask instead:
 

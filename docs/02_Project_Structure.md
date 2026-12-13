@@ -10,22 +10,26 @@
 6. [Working with Apptainer](#working-with-apptainer)
 7. [What to Ask an LLM Agent](#what-to-ask-an-llm-agent)
 
-Projects vary in goals, lifecycles, and complexity. Choose a structure that aligns with the primary purpose of the project rather than forcing a single canonical layout. Below are three common research project setups, each optimized for different use cases.
+Projects vary in goals, lifecycles, and complexity. Choose a structure that fits
+the project's primary purpose. The three layouts below provide starting points
+for different research workflows.
 
 ---
 
 ## Task-Oriented Project Setup
 
-Use this structure when the project contains a small number of related experiments or preprocessing/training tasks. It keeps data, configurations, and scripts organized per task while remaining lightweight.
+Use this structure for a small number of related experiments, preprocessing
+tasks, or training tasks. It organizes data, configurations, and scripts by task.
 
 ### Use This Structure When
 
-1. The project has only a few tasks.
+- The project has only a few tasks.
 
 ### Limitations
 
-1. Tasks do not share many custom-built common functions.
-2. There is no intention to distribute the project as an installable package (e.g., wheel).
+- Tasks do not share much custom code.
+- You do not intend to distribute the project as an installable package, such as
+  a wheel.
 
 ```text
 my_project/
@@ -60,12 +64,13 @@ my_project/
 
 ## Multi-Task Project with Shared Common Code
 
-Use this structure when the project contains multiple tasks that share a meaningful amount of custom code. Shared modules live in a `common/` directory.
+Use this structure when multiple tasks share substantial custom code. Shared
+modules live in a `common/` directory.
 
 ### Use This Structure When
 
-1. There are several tasks.
-2. Tasks share substantial custom code.
+- There are several tasks.
+- Tasks share substantial custom code.
 
 ### Limitations
 
@@ -102,10 +107,10 @@ Use a `src/`-based structure to separate importable package code from the reposi
 
 ### Use This Structure When
 
-1. The codebase is large, complex, or collaborative.
-2. You plan to distribute or deploy your package.
-3. The project involves many scripts, datasets, or models.
-4. You are developing a sophisticated computational tool or ML model.
+- The codebase is large, complex, or collaborative.
+- You plan to distribute or deploy your package.
+- The project involves many scripts, datasets, or models.
+- You are developing a complex computational tool or machine-learning model.
 
 ```text
 my_project/
@@ -172,15 +177,12 @@ Scripts can then use `import my_package`; notebooks must use a kernel backed by 
 
 ## General Best Practices
 
-Regardless of project size, keep the following guidelines in mind:
+Apply these guidelines to projects of any size.
 
 ### Code Organization
 
-* Place **core logic** into Python modules rather than notebooks or scripts.
-
-  * Data processing routines
-  * Model definitions
-  * Long-term utilities
+* Place core logic, such as data processing routines, model definitions, and
+  reusable utilities, in Python modules rather than notebooks or scripts.
 * Use `preprocess_scripts/` for data extraction and cleaning.
 * Use `scripts/` for running training jobs or automated workflows.
 * Use `notebooks/` for exploration, visualization, and prototyping.
@@ -212,7 +214,7 @@ Keep small provenance records and retrieval instructions in Git. Large datasets 
 
 * Use a `tests/` directory for unit tests.
 * Prefer `pytest` for modern, flexible test workflows.
-* Highly recommended for mathematically verifiable or rule-based tasks.
+* Prioritize tests for mathematically verifiable or rule-based tasks.
 
 ### Environment Setup
 

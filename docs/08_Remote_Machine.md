@@ -2,7 +2,7 @@
 
 Remote research systems require careful handling of access credentials,
 environment-specific commands, storage, and scheduled workloads. The examples
-below target Linux-based high-performance computing (HPC) systems.
+below target Linux-based high-performance computing (HPC) systems and use Bash.
 
 ## Deploy and Run on Remote Compute
 
@@ -33,7 +33,8 @@ below target Linux-based high-performance computing (HPC) systems.
 
 ## Digital Research Alliance of Canada
 
-This section gives a short overview of Canadian national research-computing resources and common workflows for finding software and running containers with Apptainer.
+Use the following overview to find software and run Apptainer containers on
+Canadian national research-computing systems.
 
 ### What Is the Alliance?
 
@@ -41,7 +42,8 @@ The Digital Research Alliance of Canada (often shortened to the Alliance or Alli
 
 ### Find Software and Libraries
 
-On these HPC systems, you typically do not install system-wide packages yourself. Instead, software is provided through a module system (Environment Modules or Lmod).
+On these HPC systems, software is typically provided through a module system
+(Environment Modules or Lmod), rather than installed system-wide by each user.
 
 - List available modules:
 
@@ -81,12 +83,13 @@ For details, see the [Alliance Python documentation](https://docs.alliancecan.ca
 
 Apptainer (formerly Singularity) is the container runtime commonly used on HPC systems because it runs containers without requiring root privileges and integrates with shared filesystems and batch schedulers.
 
-Basic concepts:
+The examples use two basic concepts:
 
 - Images: typically `.sif` (Singularity Image Format) files.
 - Execution: run commands inside an image with `apptainer exec` or open an interactive shell with `apptainer shell`.
 
-Examples:
+Replace `image.sif` and `script.py` with your image and script paths in these
+examples:
 
 - Run a command inside an image:
 
@@ -117,7 +120,7 @@ Notes on building images:
 - `apptainer build image.sif docker://...` can create an image from a Docker source but often requires root; many centers provide remote or service-based builders.
 - If you cannot build on the cluster, build locally (or use `apptainer pull`) and transfer the `.sif` file to the HPC system.
 
-Using Apptainer in batch jobs (example Slurm script snippet):
+To use Apptainer in a batch job, adapt this Slurm script snippet:
 
 ```bash
 #SBATCH --job-name=python-job

@@ -6,12 +6,12 @@ reproduce without editing source files.
 
 ## What Belongs in a Configuration File
 
-In general, store mutable experiment parameters in configuration files. Common
+In general, store experiment parameters that may change in configuration files. Common
 examples include:
 
 - **Paths to input and output files:** Locations for datasets, model
-  checkpoints, logs, and output results so file management stays consistent and
-  adjustable across environments.
+  checkpoints, logs, and results, so you can adjust file locations across
+  environments.
 - **Experiment metadata:** Experiment name, description, random seed for
   reproducibility, and version information for code or data.
 - **Model parameters:** Architecture details and hyperparameters such as
@@ -22,7 +22,7 @@ examples include:
 - **Training and evaluation settings:** Training schedules, early stopping
   criteria, metric names, and evaluation intervals.
 - **Environment and hardware settings:** GPU/CPU usage flags, number of workers
-  or threads, and other execution-environment details.
+  or threads, and other execution settings.
 - **Debugging and logging options:** Verbosity level, log file paths, and
   whether to save intermediate results.
 - **Random seeds and reproducibility controls:** Seed values and determinism
@@ -31,10 +31,9 @@ examples include:
   as API keys or database credentials) stored securely outside version-controlled
   config files.
 - **Configuration for experiment variants:** Overrides or extensions to a base
-  config for different experimental setups or environments (hierarchical config
-  support).
+  configuration for different experimental setups or environments.
 - **Validation and type checking:** Schema or validation rules so configs are
-  checked before running experiments.
+  checked before experiments run.
 - **Documentation or comments within configs:** Inline notes (especially in
   YAML) that clarify what each parameter controls.
 - **Version and dependency information:** Code versions, dataset versions, or
@@ -108,7 +107,9 @@ directly.
 ### Load JSON and YAML Files
 
 Python includes `json` in the standard library; loading YAML files requires a
-third-party package such as PyYAML.
+third-party package such as PyYAML. The example below uses PyYAML and reads
+`config.json` and `config.yaml` from the current working directory. Save the
+examples above under those names before running it.
 
 ```python
 import json
