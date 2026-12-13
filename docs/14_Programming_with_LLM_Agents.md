@@ -10,11 +10,11 @@ Code, and GitHub Copilot. Some examples use GitHub Copilot, but the underlying
 practices apply to other agents too. Product details change quickly, so check the
 official documentation when an interface or feature matters.
 
-This section follows the sample project used in guide section 15: an image-classifier
-project whose dataset constructor needs to reject duplicate sample IDs. The
-examples take this bounded task from delegation through validation. The
-next guide section, [Agentic Research Workflow](15_Agentic_Workflow.md), explains the
-complementary repository architecture for carrying knowledge, rules, and plans across tools and sessions.
+This section follows the sample image-classifier project used in guide section
+15. Its dataset constructor needs to reject duplicate sample IDs. The examples
+take this bounded task from delegation through validation. The next section,
+[Agentic Research Workflow](15_Agentic_Workflow.md), explains how to organize
+repository knowledge, rules, and plans for use across tools and sessions.
 
 Agents are easiest to trust on focused tasks with results you can check. Let
 them investigate and implement bounded changes; do not hand them responsibility
@@ -32,7 +32,7 @@ for the project's architecture or scientific decisions.
 8. [Workflow Extensions](#workflow-extensions)
 9. [Common Failure Modes](#common-failure-modes)
 10. [Related guide section: Agentic Research Workflow](#related-guide-section-agentic-research-workflow)
-11. [What to Ask an LLM AGNET](#what-to-ask-an-llm-agnet)
+11. [What to Ask an LLM Agent](#what-to-ask-an-llm-agent)
 12. [Further Reading](#further-reading)
 
 ## Delegation
@@ -160,13 +160,13 @@ when a long chain is truncated by a token limit, falling from 72% to 44% at
 while introducing contradictions and accumulated errors in long chains
 ([Srivastava et al., Findings of ACL 2026](https://aclanthology.org/2026.findings-acl.1285/)).
 A structural analysis of the same behavior traces it to over-verification and
-over-exploration—re-checking a sub-result that is already settled, or opening
-alternatives the task does not need—and argues that overthinking should be
+over-exploration: rechecking a sub-result that is already settled or opening
+alternatives the task does not need. It argues that overthinking should be
 defined by the utility of each reasoning step rather than by response length
 ([Zhang et al., ACL 2026](https://aclanthology.org/2026.acl-long.773/),
 [DeepMind summary](https://deepmind.google/research/publications/203490/)).
 
-In a coding session the symptom is recognizable: a correct first patch that a
+In a coding session, the symptom is recognizable: a correct first patch that a
 "let me double-check that" pass rewrites into a broken one, a one-line fix
 delivered as a refactor, or an agent that keeps editing while it is still
 investigating. Asking for more thinking makes this more likely, not less. For
@@ -189,7 +189,7 @@ work that matters, structure the request instead.
    model pass is not verification.
 5. **Bound the reasoning budget for bounded work.** Each additional reasoning
    token is another opportunity to introduce an error, so raise the effort only
-   for problems that genuinely need multi-step analysis, using the comparison
+   for problems that need multi-step analysis, using the comparison
    described above.
 6. **Keep actions reversible.** Commit or branch before a large edit, and
    require a plan before anything you cannot undo: "Do not delete files,
@@ -197,7 +197,7 @@ work that matters, structure the request instead.
    proposed command and waiting for confirmation." [Tool Controls](#tool-controls)
    covers the permission settings that enforce this.
 
-A request carrying these constraints:
+For example, include these constraints in a request:
 
 ```text
 Implement the duplicate-ID rejection in src/project/dataset.py.
@@ -220,8 +220,8 @@ has a stated criterion for changing something.
 
 ## Preparation
 
-A useful request combines two kinds of context: repository guidance that applies
-again and again, and details about the task in front of you.
+A useful request combines reusable repository guidance with details about the
+current task.
 
 ### Sample Project
 
@@ -242,7 +242,7 @@ for supported conclusions. The included architecture and sample plan use this
 image-classifier project. The supplementary rules come from a mass-spectrometry
 project; adapt their content before using them here.
 
-**Duplicate sample IDs** means that two or more manifest rows have the same
+**Duplicate sample IDs** occur when two or more manifest rows have the same
 `sample_id`. For example, rows pairing `s001` with `images/a.png` and `s001` with
 `images/b.png` have a duplicate ID even though their image paths differ.
 
@@ -695,14 +695,14 @@ Continue with the same duplicate-ID task in
 It shows where to save the agreed constraints, plan, observed checks, and next
 action so a fresh session can recover the work described here.
 
-Come back to this section when you are working through a specific programming
-task. Use guide section 15 when you are deciding what the repository must preserve so
-someone else—or another agent session—can pick up the work safely.
+Return to this section when working through a specific programming task. Use
+guide section 15 to decide what the repository must preserve so another person
+or agent session can resume the work safely.
 
-## What to Ask an LLM AGNET
+## What to Ask an LLM Agent
 
-Avoid requests such as “fix this,” “clean up the repository,” or “make it
-faster.” They omit the outcome, evidence, scope, and authority that an agent
+Avoid requests such as "fix this," "clean up the repository," or "make it
+faster." They omit the outcome, evidence, scope, and authority that an agent
 needs to produce a reviewable result.
 
 Use this adaptable request instead:
@@ -721,7 +721,7 @@ For now, do not edit. Ask questions where repository evidence cannot establish
 the intended scientific or technical behavior.
 ```
 
-After accepting the plan, replace “For now, do not edit” with the approved file
+After accepting the plan, replace "For now, do not edit" with the approved file
 scope and exact validation commands. Require the agent to show the diff and
 observed command results, and to report any check it could not run. The prompts
 in the other guide sections supply topic-specific inspection targets.

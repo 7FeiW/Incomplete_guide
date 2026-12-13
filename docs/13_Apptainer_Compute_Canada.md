@@ -55,7 +55,7 @@ no container build or GPU validation record is included here.
    - 18.2 [Large Language Model (LLM) Inference](#large-language-model-llm-inference)
 19. [Computational Biology Examples](#computational-biology-examples)
 20. [Python Research Workflows](#python-research-workflows)
-21. [What to Ask an LLM AGNET](#what-to-ask-an-llm-agnet)
+21. [What to Ask an LLM Agent](#what-to-ask-an-llm-agent)
 
 ---
 
@@ -64,13 +64,15 @@ no container build or GPU validation record is included here.
 ## What is Apptainer?
 
 **Apptainer** (formerly Singularity) is a container platform designed for HPC environments. Unlike Docker, Apptainer:
-- Runs without root privileges (perfect for shared clusters)
+
+- Runs without root privileges
 - Uses a single-file container format (.sif files)
-- Supports GPU pass-through seamlessly
+- Supports GPU pass-through
 - Integrates with HPC schedulers (SLURM)
 - Maintains user permissions inside containers
 
 **Key terminology**:
+
 - **Container**: A packaged environment with all dependencies
 - **Image/SIF file**: The container file (e.g., `pytorch.sif`)
 - **Definition file**: Recipe for building containers (`.def` file)
@@ -81,6 +83,7 @@ no container build or GPU validation record is included here.
 ## Why Use Apptainer on Compute Canada?
 
 **Benefits**:
+
 1. **Reproducibility**: Package entire software stack (Python, CUDA, libraries) in one file
 2. **Portability**: Reuse an image across hosts with compatible architecture, drivers, and runtime settings
 3. **Dependency management**: Avoid module conflicts and version issues
@@ -91,6 +94,7 @@ no container build or GPU validation record is included here.
 8. **GPU compatibility**: Record and check image, host driver, and GPU requirements together
 
 **Use cases**:
+
 - Deep learning with specific PyTorch/TensorFlow versions
 - **Large language models (LLMs)**: vLLM, Transformers with strict CUDA requirements
 - Molecular dynamics with custom-compiled GROMACS
@@ -112,7 +116,10 @@ no container build or GPU validation record is included here.
 | SLURM integration | Built-in | Manual |
 | Compute Canada | Fully supported | Not allowed |
 
-**Can I use Docker images?** Yes! Apptainer can convert Docker images:
+<!-- TODO: Verify the comparison's privilege, GPU, scheduler, and site-policy claims against current Apptainer, Docker, and selected-cluster documentation; state the relevant deployment scope. -->
+
+Apptainer can convert Docker images. For example:
+
 ```bash
 apptainer build mycontainer.sif docker://pytorch/pytorch:2.0.0-cuda11.7-cudnn8-runtime
 ```
@@ -212,7 +219,8 @@ apptainer exec mycontainer.sif python --version
 
 ## Building from Docker Hub
 
-**Method 1: Direct pull** (simplest)
+**Method 1: Pull an existing image**
+
 ```bash
 # PyTorch
 apptainer pull pytorch.sif docker://pytorch/pytorch:2.0.0-cuda11.7-cudnn8-runtime
@@ -227,7 +235,8 @@ apptainer pull cuda.sif docker://nvidia/cuda:11.7.1-cudnn8-runtime-ubuntu22.04
 apptainer pull biopython.sif docker://biocontainers/biopython:v1.79_cv1
 ```
 
-**Method 2: Build with definition file** (for customization)
+**Method 2: Build from a definition file to customize the image**
+
 ```bash
 # Create pytorch.def
 apptainer build pytorch_custom.sif pytorch.def
@@ -281,6 +290,7 @@ From: python:3.10-slim
 ```
 
 **Build it**:
+
 ```bash
 # Use a Linux build host where the site permits and supports fakeroot
 apptainer build --fakeroot python_sci.sif python_sci.def
@@ -445,6 +455,7 @@ From: nvidia/cuda:11.7.1-cudnn8-runtime-ubuntu22.04
 ```
 
 **Build and test**:
+
 ```bash
 apptainer build --fakeroot pytorch_gpu.sif pytorch_gpu.def
 
@@ -551,6 +562,7 @@ application exit codes when adding conditionals or recovery logic; SLURM records
 ### Example 1: Basic Python Job
 
 **File**: `run_analysis.sh`
+
 ```bash
 #!/bin/bash
 #SBATCH --account=def-advisor
@@ -576,6 +588,7 @@ echo "Job completed at $(date)"
 ```
 
 **Submit job**:
+
 ```bash
 chmod +x run_analysis.sh
 sbatch run_analysis.sh input.csv output.csv
@@ -586,6 +599,7 @@ sbatch run_analysis.sh input.csv output.csv
 ### Example 2: PyTorch Training Job
 
 **File**: `train_model.sh`
+
 ```bash
 #!/bin/bash
 #SBATCH --account=def-advisor
@@ -629,6 +643,7 @@ echo "Training completed at $(date)"
 ```
 
 **Submit**:
+
 ```bash
 mkdir -p logs
 sbatch train_model.sh
@@ -639,6 +654,7 @@ sbatch train_model.sh
 ### Example 3: Multi-GPU Distributed Training
 
 **File**: `train_distributed.sh`
+
 ```bash
 #!/bin/bash
 #SBATCH --account=def-advisor
@@ -734,6 +750,7 @@ GPU-isolation procedure instead of guessing device identifiers.
 ## Binding Directories and Data
 
 By default, Apptainer binds:
+
 - `$HOME`
 - `/tmp`
 - `/proc`
@@ -790,6 +807,7 @@ apptainer exec \
 
 **Keep the authoritative image in durable storage**, such as a project directory
 whose backup and retention policy you have checked. Set `PROJECT` accordingly:
+
 ```bash
 mkdir -p $PROJECT/containers
 cd $PROJECT/containers
@@ -827,6 +845,7 @@ $SCRATCH/
 ### Performance Tips
 
 1. **Use Scratch for I/O-intensive work**:
+
    ```bash
    # Copy data to scratch for faster I/O
    cp -r $PROJECT/datasets/large_dataset $SCRATCH/
@@ -861,7 +880,8 @@ git commit -m "Add PyTorch 2.0 container definition"
 
 ### Document Container Contents
 
-Add to definition file:
+Add labels and usage instructions to the definition file:
+
 ```def
 %labels
     Author researcher@university.ca
@@ -907,6 +927,7 @@ Add to definition file:
 **Cause**: Insufficient space in `/tmp` or `$HOME`
 
 **Solution**:
+
 ```bash
 # Set Apptainer temp directory to scratch
 export APPTAINER_TMPDIR=$SCRATCH/apptainer_tmp
@@ -923,6 +944,7 @@ echo "export APPTAINER_TMPDIR=$SCRATCH/apptainer_tmp" >> ~/.bashrc
 **Cause**: Container CUDA version > cluster driver version
 
 **Solution**: Use older CUDA version in container
+
 ```bash
 # Check cluster CUDA driver
 nvidia-smi
@@ -938,6 +960,7 @@ apptainer pull docker://pytorch/pytorch:2.0.0-cuda11.7-cudnn8-runtime  # not 12.
 **Cause**: StdEnv module not loaded
 
 **Solution**:
+
 ```bash
 # Load standard environment
 module load StdEnv/2020
@@ -953,6 +976,7 @@ echo "module load StdEnv/2020" >> ~/.bashrc
 **Cause**: Directory not bound, or wrong bind path
 
 **Solution**:
+
 ```bash
 # Verify binds
 apptainer exec --bind /project:/project container.sif ls /project
@@ -969,6 +993,7 @@ echo $SCRATCH
 **Cause**: Missing `--nv` flag
 
 **Solution**:
+
 ```bash
 # Add --nv for GPU access
 apptainer exec --nv container.sif python train.py
@@ -983,6 +1008,7 @@ apptainer exec --nv container.sif python train.py
 ### Complete PyTorch Training Pipeline
 
 **Definition file**: `pytorch_training.def`
+
 ```def
 Bootstrap: docker
 From: pytorch/pytorch:2.0.0-cuda11.7-cudnn8-runtime
@@ -1002,6 +1028,7 @@ From: pytorch/pytorch:2.0.0-cuda11.7-cudnn8-runtime
 ```
 
 **Training script**: `train_model.py`
+
 ```python
 import torch
 import torch.nn as nn
@@ -1055,6 +1082,7 @@ if __name__ == '__main__':
 ```
 
 **SLURM job**: `submit_training.sh`
+
 ```bash
 #!/bin/bash
 #SBATCH --account=def-advisor
@@ -1085,15 +1113,15 @@ apptainer exec \
 
 ### Large Language Model (LLM) Inference
 
-**Why Apptainer is ideal for LLM workloads on HPC**:
-
-Apptainer solves two critical challenges when running LLMs on Compute Canada clusters:
+When preparing an Apptainer image for LLM workloads, address dependency
+preparation and GPU compatibility:
 
 1. **Dependency preparation**: Install required packages while building the image in a site-approved environment with the necessary package access. A container does not provide network access or override cluster policy.
 
 2. **GPU compatibility**: Record the CUDA libraries in the image and verify support by the host driver and GPU architecture. Memory capacity and partitioning also affect whether a workload fits. See [Apptainer GPU requirements](https://apptainer.org/docs/user/latest/gpu.html#requirements).
 
-This is particularly important for LLM frameworks (vLLM, Transformers, Flash Attention) which have strict CUDA version requirements and frequent updates.
+LLM frameworks such as vLLM, Transformers, and Flash Attention have strict CUDA
+version requirements and frequent updates.
 
 ---
 
@@ -1101,9 +1129,11 @@ This is particularly important for LLM frameworks (vLLM, Transformers, Flash Att
 
 **Use case**: Deploy large language models (Llama, Mistral, Qwen) for efficient inference with vLLM.
 
-This example is from the repository at [`examples/apptainer_examples/vllm_apptainer.def`](../examples/apptainer_examples/vllm_apptainer.def).
+This example uses the repository's
+[vLLM definition file](../examples/apptainer_examples/vllm_apptainer.def).
 
 **Definition file**: `vllm_inference.def`
+
 ```def
 Bootstrap: docker
 From: verlai/verl:app-verl0.5-transformers4.55.4-vllm0.10.0-mcore0.13.0-te2.2
@@ -1125,6 +1155,7 @@ From: verlai/verl:app-verl0.5-transformers4.55.4-vllm0.10.0-mcore0.13.0-te2.2
 ```
 
 **Why these environment settings matter**:
+
 - `PYTHONNOUSERSITE=1`: Prevents conflicts with user-installed packages in `~/.local/lib/python*/site-packages`, ensuring container uses only its packaged dependencies
 - `PYTHONWARNINGS="ignore::FutureWarning"`: Suppresses noisy warnings from GPU monitoring libraries
 - `LD_PRELOAD=`: Disables XALT (Compute Canada's job tracking tool) which can interfere with custom CUDA libraries
@@ -1132,6 +1163,7 @@ From: verlai/verl:app-verl0.5-transformers4.55.4-vllm0.10.0-mcore0.13.0-te2.2
 ---
 
 **Build the container**:
+
 ```bash
 # On a compute node with internet (not login node)
 salloc --time=1:00:00 --mem=16G --cpus-per-task=4
@@ -1142,9 +1174,10 @@ apptainer build vllm_inference.sif vllm_inference.def
 ```
 
 **Why this base image?**
+
 - `verlai/verl` includes compatible versions of:
   - **vLLM 0.10.0**: Optimized LLM inference engine (PagedAttention, continuous batching)
-  - **Transformers 4.55.4**: Latest Hugging Face models support
+  - **Transformers 4.55.4**: Hugging Face model support
   - **Megatron-Core 0.13.0**: Tensor/pipeline parallelism for multi-GPU
   - **TransformerEngine 2.2**: FP8 quantization for H100 GPUs
 
@@ -1155,6 +1188,7 @@ the intended hardware before using it for experiments.
 ---
 
 **Inference script**: `run_inference.py`
+
 ```python
 import argparse
 from pathlib import Path
@@ -1217,6 +1251,7 @@ if __name__ == "__main__":
 ---
 
 **SLURM job for single-GPU inference**:
+
 ```bash
 #!/bin/bash
 #SBATCH --account=def-advisor
@@ -1246,6 +1281,7 @@ apptainer exec \
 ---
 
 **SLURM job for multi-GPU inference (Tensor Parallelism)**:
+
 ```bash
 #!/bin/bash
 #SBATCH --account=def-advisor
@@ -1274,6 +1310,7 @@ apptainer exec \
 ```
 
 **Key parameters for multi-GPU**:
+
 - The script sets `tensor_parallel_size` from the visible GPU count (four for this allocation).
 - vLLM automatically handles tensor sharding (no manual code needed)
 - Requires GPUs to be on the same node (use `--nodes=1`)
@@ -1314,12 +1351,15 @@ requesting a cluster allocation.
 **Issue: Out of Memory (OOM) on GPU**
 
 **Solutions**:
+
 1. **Reduce max_model_len**: Lower context length in vLLM
+
    ```python
    llm = LLM(model=model_name, max_model_len=2048)  # Instead of 4096
    ```
 
 2. **Enable quantization**: Use 8-bit or 4-bit quantization
+
    ```python
    from transformers import BitsAndBytesConfig
 
@@ -1331,6 +1371,7 @@ requesting a cluster allocation.
    ```
 
 3. **Increase GPU memory utilization carefully**:
+
    ```python
    llm = LLM(model=model_name, gpu_memory_utilization=0.95)  # Default is 0.9
    ```
@@ -1359,13 +1400,15 @@ container cannot replace the host kernel driver.
 
 **Issue: `pip install` fails with `--no-index` error**
 
-**Example error**:
+**Illustrative error text, not observed output**:
+
 ```text
 ERROR: Could not find a version that satisfies the requirement flash-attn==2.5.0
 ERROR: No matching distribution found for flash-attn (from --no-index)
 ```
 
 **Solution**: Install packages in the container definition, not at runtime:
+
 ```def
 %post
     # Install directly in container build (no --no-index restriction)
@@ -1378,12 +1421,14 @@ ERROR: No matching distribution found for flash-attn (from --no-index)
 
 **Issue: vLLM can't find model files**
 
-**Symptoms**:
+**Illustrative symptom, not observed output**:
+
 ```text
 FileNotFoundError: Model '/scratch/models/llama3' not found
 ```
 
 **Solution**: Ensure model directory is bound correctly:
+
 ```bash
 # Bind the parent directory containing models
 apptainer exec \
@@ -1394,6 +1439,7 @@ apptainer exec \
 ```
 
 **Debugging binds**:
+
 ```bash
 # List available paths inside container
 apptainer exec --bind $SCRATCH:/scratch $CONTAINER ls /scratch
@@ -1406,6 +1452,7 @@ apptainer exec --bind $SCRATCH:/scratch $CONTAINER ls /scratch
 ### BioPython Sequence Analysis
 
 **Definition**: `biopython.def`
+
 ```def
 Bootstrap: docker
 From: python:3.10-slim
@@ -1424,6 +1471,7 @@ From: python:3.10-slim
 ```
 
 **Analysis script**: `analyze_sequences.py`
+
 ```python
 from Bio import SeqIO
 import pandas as pd
@@ -1448,6 +1496,7 @@ if __name__ == '__main__':
 ```
 
 **SLURM job**: `run_analysis.sh`
+
 ```bash
 #!/bin/bash
 #SBATCH --account=def-advisor
@@ -1474,6 +1523,7 @@ apptainer exec --bind $PROJECT:/project,$SCRATCH:/scratch $CONTAINER \
 ### Data Processing Pipeline
 
 **Definition**: `data_pipeline.def`
+
 ```def
 Bootstrap: docker
 From: python:3.10
@@ -1488,6 +1538,7 @@ From: python:3.10
 ```
 
 **Pipeline script**: `process_data.py`
+
 ```python
 import pandas as pd
 import numpy as np
@@ -1523,21 +1574,21 @@ if __name__ == '__main__':
 
 ### Compute Canada Documentation
 
-- Apptainer on Compute Canada: https://docs.alliancecan.ca/wiki/Apptainer
-- GPU usage: https://docs.alliancecan.ca/wiki/Using_GPUs_with_Slurm
-- Storage: https://docs.alliancecan.ca/wiki/Storage_and_file_management
+- [Apptainer on Compute Canada](https://docs.alliancecan.ca/wiki/Apptainer)
+- [GPU usage](https://docs.alliancecan.ca/wiki/Using_GPUs_with_Slurm)
+- [Storage and file management](https://docs.alliancecan.ca/wiki/Storage_and_file_management)
 
 ### Apptainer Documentation
 
-- Official docs: https://apptainer.org/docs/
-- Definition file reference: https://apptainer.org/docs/user/latest/definition_files.html
-- User guide: https://apptainer.org/docs/user/latest/
+- [Official Apptainer documentation](https://apptainer.org/docs/)
+- [Definition file reference](https://apptainer.org/docs/user/latest/definition_files.html)
+- [Apptainer user guide](https://apptainer.org/docs/user/latest/)
 
 ### Container Registries
 
-- Docker Hub: https://hub.docker.com/
-- NVIDIA NGC: https://catalog.ngc.nvidia.com/
-- BioContainers: https://biocontainers.pro/
+- [Docker Hub](https://hub.docker.com/)
+- [NVIDIA NGC](https://catalog.ngc.nvidia.com/)
+- [BioContainers](https://biocontainers.pro/)
 
 ---
 
@@ -1571,11 +1622,12 @@ apptainer run-help container.sif
 
 ---
 
-**This guide covers the essentials of using Apptainer on Compute Canada. For cluster-specific details, always check the official Compute Canada documentation.**
+Check the selected cluster's official documentation before adapting its paths,
+modules, or resource requests.
 
-## What to Ask an LLM AGNET
+## What to Ask an LLM Agent
 
-Avoid: “Containerize this and run it on Compute Canada.”
+Avoid: "Containerize this and run it on Compute Canada."
 
 Ask instead:
 

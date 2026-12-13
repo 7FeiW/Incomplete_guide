@@ -12,7 +12,7 @@ For now, see the [pytest documentation](https://docs.pytest.org/en/stable/).
 
 ## Package Releases for `src/` Layouts
 
-References:
+Use these references to configure and package a project:
 
 - [Python Packaging User Guide](https://packaging.python.org/en/latest/)
 - [Packaging Python Projects tutorial](https://packaging.python.org/en/latest/tutorials/packaging-projects/)
@@ -32,9 +32,9 @@ python -m build
 These commands build the configured Python project, not this documentation
 repository. See [PyPA's replacement for setup.py commands](https://packaging.python.org/en/latest/discussions/setup-py-deprecated/#what-commands-should-be-used-instead).
 
-## What to Ask an LLM AGNET
+## What to Ask an LLM Agent
 
-Avoid: “Add tests.”
+Avoid: "Add tests."
 
 Ask instead:
 

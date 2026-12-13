@@ -1,6 +1,7 @@
 # Agentic Research Workflow: Knowledge, Rules, and Plans
 
-This is the human guide to designing and reviewing the workflow. Companion
+Use this guide to design and review a research workflow with large language model
+(LLM) agents. Companion
 [development](../examples/agentic_coding/docs/knowledge/development-cycle.md) and
 [research](../examples/agentic_coding/docs/knowledge/research-cycle.md) agent
 runbooks provide the operational instructions to adapt into a project.
@@ -60,13 +61,13 @@ becomes the starting evidence for the next task.
 6. [Evaluation and Observability](#evaluation-and-observability)
 7. [System Audit](#system-audit)
 8. [Non-Goals and Adoption Path](#non-goals-and-adoption-path)
-9. [What to Ask an LLM AGNET](#what-to-ask-an-llm-agnet)
+9. [What to Ask an LLM Agent](#what-to-ask-an-llm-agent)
 10. [Further Reading](#further-reading)
 
 ## The Idea
 
-The core idea of this workflow is to let **large language model (LLM) agents**
-continue work across sessions while keeping a human in control.
+This workflow lets LLM agents continue work across sessions while keeping a
+human in control.
 Version-controlled documentation holds shared project memory, such as knowledge,
 project rules, and plans. **Humans remain responsible for scientific decisions,
 consequential actions, and final results.** Humans should track and verify all
@@ -325,7 +326,7 @@ Long-lived projects accumulate dated progress notes, review rounds, superseded
 approaches, and handoffs. Keeping all of that material in the live plan makes
 the next action hard to find; deleting it can erase why a decision, conclusion,
 or scope changed. Keep a short current-state record and a separate, clearly
-labelled history when the project needs both.
+labeled history when the project needs both.
 
 The live plan should stand on its own: state the current objective or verdict,
 link to the canonical evidence for important results, identify open questions,
@@ -692,8 +693,8 @@ sample project's documented environment below.
 Before accepting a worker's result, returning it for revision, or handing it to
 the user, the orchestrator must read every diff, run the relevant checks, and
 inspect their results. Request corrections or escalate a failed task to a
-stronger worker when needed. Then verify the
-combined result end to end against the original request, including interactions
+stronger worker when needed. Then verify the combined result end to end against
+the original request, including interactions
 between tasks, using the checks described under [Validate](#5-validate).
 Report actual failures and checks that could not run; a worker's completion
 message alone does not establish success. Keep the final handoff explicit about
@@ -926,7 +927,7 @@ actions and results.
 | Human | All project resources in scope | All | All | — |
 | CI or hook | Repository scope | Repository outputs | Fixed commands | — |
 
-Treat this table as a policy model, not a claim about a particular client’s
+Treat this table as a policy model, not a claim about a particular client's
 defaults. Configure and test the actual sandbox, approval, hook, and CI rules in
 the selected environment. Do not give a worker credentials, broad network
 access, or permission to change unrelated project state merely because the task
@@ -1051,9 +1052,9 @@ The guide stores shared example documents under
 `docs/`. The shared example folder contains `plans/` and `rules/`
 directories and both cycle runbooks in `knowledge/`. Adapt the relevant runbook
 into your project's `docs/knowledge/`; create findings, hubs, and history as
-the work needs them.
-It includes architecture and rules examples
-plus a [sample duplicate-ID plan](../examples/agentic_coding/docs/plans/duplicate-sample-ids.md)
+the work needs them. The shared example folder also includes architecture and
+rules examples, plus a
+[sample duplicate-ID plan](../examples/agentic_coding/docs/plans/duplicate-sample-ids.md)
 for this section's image-classifier task. Use the templates below to populate
 the other directories as work proceeds.
 
@@ -1128,7 +1129,7 @@ commands from step 1 to the project's `README.md`.
 
 ### 3. Create the First Plan
 
-Here, **duplicate sample IDs** means that multiple manifest rows share the same
+Here, **duplicate sample IDs** occur when multiple manifest rows share the same
 `sample_id`; see the [sample project example](14_Programming_with_LLM_Agents.md#sample-project).
 `duplicate-sample-ids.md` names the document tracking this task's plan, progress,
 and validation results. It is not a dataset or a Python script.
@@ -1334,8 +1335,8 @@ links to any experiment records:
 - working-tree or artifact locations; and
 - the next concrete action.
 
-Do not store ephemeral narration or the entire chat transcript. Preserve only
-information another person or fresh session needs to continue correctly.
+Do not store temporary session narration or the entire chat transcript. Preserve
+only information another person or fresh session needs to continue correctly.
 
 For research tasks, follow the
 [research cycle](#plan--development--experiment--finding--summary): preserve run
@@ -1522,7 +1523,7 @@ them with task scope, review outcomes, and the actual evidence.
 
 Choose a stable reporting period and keep definitions unchanged long enough to
 compare results. Do not collect prompts, source code, or credentials in shared
-logs unless the project’s data policy explicitly permits it.
+logs unless the project's data policy explicitly permits it.
 
 ## System Audit
 
@@ -1551,9 +1552,9 @@ Use the tool's own inspection features for the implementation details:
 | Permissions                   | Inspect with `/permissions`   | Review sandbox and approval settings, plus any applicable `.rules` files                          |
 | Configuration                 | Use `/doctor` and `/status` | Review the active Codex client configuration and repository instructions                           |
 
-For the sample project, use the fresh-session check in setup step 6 as the first
-audit: can the agent locate the duplicate-ID plan, explain exact string matching,
-and identify the actual test evidence? If you add the skill, also verify that its
+For the sample project, use the fresh-session check in [Hand Off](#7-hand-off)
+as the first audit: can the agent locate the duplicate-ID plan, explain exact
+string matching, and identify the actual test evidence? If you add the skill, also verify that its
 wrapper resolves to `docs/knowledge/validate-manifest.md`.
 
 Assign the topic owner to run [record maintenance](#maintain-the-research-record)
@@ -1594,9 +1595,9 @@ Keep only practices that improve an observed project need. A solo, low-risk task
 may need only a plan and review, while a multi-contributor research codebase may
 need the full set of controls.
 
-## What to Ask an LLM AGNET
+## What to Ask an LLM Agent
 
-Avoid: “Set up an agent workflow for this project.”
+Avoid: "Set up an agent workflow for this project."
 
 Ask instead:
 
@@ -1611,7 +1612,7 @@ hooks, or edit project records until I approve the plan.
 ```
 
 For a single task, use the more specific prompts in [Programming with LLM
-Agents](14_Programming_with_LLM_Agents.md#what-to-ask-an-llm-agnet) and the relevant
+Agents](14_Programming_with_LLM_Agents.md#what-to-ask-an-llm-agent) and the relevant
 technical guide section.
 
 ## Further Reading
@@ -1647,28 +1648,28 @@ in September 2026.
 
 - Ling Yue et al., [From Static Templates to Dynamic Runtime Graphs: A Survey of
   Workflow Optimization for LLM Agents](https://arxiv.org/abs/2603.22386),
-  arXiv:2603.22386, 2026 — treats agent workflows as computation graphs and
+  arXiv:2603.22386, 2026. Treats agent workflows as computation graphs and
   organizes the literature by when the structure is fixed (before deployment
   versus during a run), what part of the workflow is optimized, and which
   signals guide the optimization. Read it to place the static setup described
   here against automatically generated or revised workflows.
 - Shunyu Yao et al., [ReAct: Synergizing Reasoning and Acting in Language
-  Models](https://arxiv.org/abs/2210.03629), ICLR 2023 — interleaves reasoning
+  Models](https://arxiv.org/abs/2210.03629), ICLR 2023. Interleaves reasoning
   steps with tool calls so the model can check its own plan against an external
   source. This is the loop behind the orient-and-validate steps in the task
   example above.
 - Noah Shinn et al., [Reflexion: Language Agents with Verbal Reinforcement
-  Learning](https://arxiv.org/abs/2303.11366), NeurIPS 2023 — feeds a written
+  Learning](https://arxiv.org/abs/2303.11366), NeurIPS 2023. Feeds a written
   summary of a failed attempt back as context for the next attempt, with no
   weight updates. It is the research version of what the plan file does when it
   records what was tried and why it failed.
 - Shunyu Yao et al., [Tree of Thoughts: Deliberate Problem Solving with Large
-  Language Models](https://arxiv.org/abs/2305.10601), NeurIPS 2023 — explores
+  Language Models](https://arxiv.org/abs/2305.10601), NeurIPS 2023. Explores
   several candidate reasoning paths and backtracks instead of committing to the
   first one. Useful background for why a plan should list open questions and
   rejected approaches rather than a single line of attack.
 - Asaf Yehudai et al., [Survey on Evaluation of LLM-based
-  Agents](https://arxiv.org/abs/2503.16416), Findings of ACL 2026 — surveys how
+  Agents](https://arxiv.org/abs/2503.16416), Findings of ACL 2026. Surveys how
   agent planning, tool use, and memory are measured, and where the benchmarks
   are still weak (cost, safety, robustness). Read it before trusting a reported
   agent capability when deciding how much of a task to delegate.

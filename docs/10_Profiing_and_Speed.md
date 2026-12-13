@@ -4,7 +4,15 @@
 
 <!-- TODO: Verify the wording and source of this quotation before attributing it. -->
 
-*My code just runs fine, why should I care about speed?* By the end of the day, most computational research is limited by the size of compute. That is how many inputs you can process, how many setups you can afford, the amount of predictions you can make, and the size of models you can train and evaluate. Most of the time, the larger the scale, the higher chance to get more impressive results. Thus, higher chance to have higher impact publications. At the scale of performing the same type of computation thousands to millions of times, any efficiency improvement will greatly reduce total computational time. This is an aspect often overlooked by both computing researchers and domain experts. Here is a list of reasons why this is important and we as researchers should care:
+Available compute limits most computational research: how many inputs you can
+process, how many configurations you can try, how many predictions you can make,
+and how large a model you can train and evaluate. Larger experiments usually
+increase the chance of impressive results and higher-impact publications. When
+you repeat a computation thousands to millions of times, efficiency improvements
+greatly reduce total computation time. Computing researchers and domain experts
+often overlook these gains.
+
+Performance matters for several reasons:
 
 * Faster code conserves compute resources, enabling more extensive experiments within the same infrastructure, so you can increase the sample size, try more parameter settings, or use more complex models without extra hardware.
 * Faster experiments let you test and refine models or setups more frequently,
@@ -26,7 +34,12 @@ Python is convenient. It is easy to use, but it is very slow. Python's nature as
 
 <!-- TODO: Verify the Python execution-model explanation against authoritative documentation, distinguishing implementations and execution stages. -->
 
-Here is a speed comparison between various programming languages (<https://github.com/niklas-heer/speed-comparison?tab=readme-ov-file>), **showing that Python is about 2x slower than Java and up to 10x slower than C/C++ in benchmarks that do not use these optimized libraries**. This difference highlights the importance of choosing the right tools in Python, as using libraries that are optimized with compiled C/C++ code can narrow this performance gap. Using such libraries effectively turns Python into a high-level "glue language" that allows you to benefit from both ease of use and execution speed. This approach allows you to handle various project demands efficiently without sacrificing performance where it matters most.
+This [programming-language speed comparison](https://github.com/niklas-heer/speed-comparison?tab=readme-ov-file)
+reports that **Python is about 2x slower than Java and up to 10x slower than
+C/C++ in benchmarks that do not use these optimized libraries**. Libraries backed
+by optimized C/C++ code can narrow this performance gap, letting Python serve as
+a high-level "glue language" while compiled code handles performance-critical
+work.
 
 <!-- TODO: Verify the linked benchmark's 2x and 10x comparisons, including workloads, language implementations, versions, and hardware. -->
 
@@ -47,7 +60,8 @@ optimization. Match the solution to the measured problem.
 
 ## Hardware Efficiency
 
-It is very important to keep in mind that your program will always be bounded or bottlenecked by some hardware limitation. Fully using all the hardware does not necessarily mean your method is optimal.
+Hardware limitations bound your program's performance. Fully using the hardware
+does not necessarily mean your method is optimal.
 
 1. **CPU-Bound:**
 
@@ -88,10 +102,21 @@ To assess whether your code is CPU-bound, GPU-bound, or memory-bound, you can us
 
 ## Machine Learning Performance
 
-1. **Hardware Usage**: Fast hardware is only useful if programs can fully use it. Using a fancy GPU does not directly translate to performance boosts. Always check your GPU and CPU usage during training and evaluation if needed.
-2. **Dataloader**: One of the more common bottlenecks in GPU-accelerated machine learning tasks is in fact the dataloader, the part of the program that reads data from hard drives and loads them into system memory and GPU memory. A slow dataloader often results in lower GPU usage, since the GPU is waiting for data to be transferred from hard drive/system RAM to VRAM.
-3. **Know Your Hardware**: Understanding what the best hardware for your task is always important. Not all GPUs and CPUs are equal. In terms of CPUs, keep in mind some CPUs have faster AVX2 and/or AVX512 support. In terms of GPUs, some later models will support TF32 and BF16. If your program can take advantage of them, it will lead to 2x to 100x speed increases on the correct hardware.
-4. **Evaluation Code**: While not very common, evaluation step code can also be a bottleneck. Keep in mind that evaluation is performed after each training epoch and would take a significant amount of time. Thus, pick only necessary metrics to monitor during the training process, while performing full-scale evaluation after training is finished.
+1. **Hardware Usage**: Fast hardware is only useful if programs can fully use it.
+   A more capable GPU does not directly translate to faster execution. Check GPU
+   and CPU usage during training and evaluation when investigating performance.
+2. **Dataloader**: The dataloader reads data from drives and loads it into system
+   and GPU memory. It is a common bottleneck in GPU-accelerated machine learning:
+   a slow dataloader can leave the GPU waiting for transfers from storage or
+   system RAM to GPU memory.
+3. **Know Your Hardware**: Match hardware capabilities to your task. Some CPUs
+   have faster AVX2 or AVX512 support, and some newer GPUs support TF32 and BF16.
+   If your program can use these capabilities, it will run 2x to 100x faster on
+   the appropriate hardware.
+4. **Evaluation Code**: Evaluation can also be a bottleneck, although this is
+   less common. Evaluation after each training epoch can take substantial time.
+   Monitor only necessary metrics during training, then perform full evaluation
+   after training finishes.
 
 <!-- TODO: Support the claimed 2x to 100x hardware speedups with bounded benchmarks, including workloads, precision, hardware, and comparison baselines. -->
 

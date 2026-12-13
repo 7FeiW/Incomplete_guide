@@ -2,7 +2,12 @@
 
 > "In God we trust, everything else we verify."
 
-**Working principle:** Agent is the worker; the human author is the brain. Verify every gent produced statement, citation, and edit against the underlying evidence. A human author must sign off on every change before it is retained or shared.
+<!-- TODO: Verify the wording and source of the opening quotation. -->
+
+**Working principle:** The agent performs the task; the human author directs and
+reviews it. Verify every agent-produced statement, citation, and edit against
+the underlying evidence. A human author must approve every change before it is
+retained or shared.
 
 Writing a paper from a Python research project means connecting code, experiment
 records, figures, and literature to a clear scientific argument. Codex and Claude
@@ -41,7 +46,7 @@ the task is turning verified research material into a reviewable manuscript.
 10. [Require Reproducible Figures and Analyses](#require-reproducible-figures-and-analyses)
 11. [Review Figures and Reviewer Responses](#review-figures-and-reviewer-responses)
 12. [Check Before Sharing](#check-before-sharing)
-13. [What to Ask an LLM AGNET](#what-to-ask-an-llm-agnet)
+13. [What to Ask an LLM Agent](#what-to-ask-an-llm-agent)
 14. [Further Reading](#further-reading)
 
 ## Choose a Bounded Writing Task
@@ -70,7 +75,7 @@ review effort, and the usability of the resulting edits.
 The largest model is not necessary for every manuscript task. A smaller or
 faster model may be sufficient for a fixed-format task such as extracting
 citation keys, checking a checklist, or identifying repeated terminology. Use a
-more capable model when the work genuinely needs long-context synthesis or
+more capable model when the work needs long-context synthesis or
 multi-step reasoning, such as reconciling a draft with several supplied evidence
 records. Choose a model that supports the required files, context length, and
 tools; test it on representative material before using it broadly.
@@ -109,10 +114,10 @@ covers below.
 | Formal proof, mathematical derivation, algorithm, or statistical claim review | High only as an additional review pass | These tasks can require multi-step analysis, but a model response is not verification. | Do not increase effort as a substitute for checking the original definitions, calculations, code, and qualified human review. |
 
 For a recurring task, compare the same source packet and review rubric at two
-effort levels, or across two candidate models. Measure the errors that matter
-for the manuscript—changed numbers, units, or uncertainty; unsupported claims;
-missed or altered citations; changed claim scope—alongside editing effort,
-latency, and cost. Raise the setting, or route difficult cases to a more capable
+effort levels, or across two candidate models. Measure manuscript errors,
+including changed numbers, units, uncertainty, or claim scope; missing or altered
+citations; and unsupported claims. Track editing effort, latency, and cost alongside those
+errors. Raise the setting, or route difficult cases to a more capable
 model, only when that comparison catches relevant problems reliably enough to
 justify the trade-off. A higher setting does not make unverified sources,
 incomplete context, or an ambiguous writing request reliable, and every model
@@ -135,13 +140,13 @@ with sharply diminishing returns from larger budgets and contradictions
 accumulating in long chains
 ([Srivastava et al., Findings of ACL 2026](https://aclanthology.org/2026.findings-acl.1285/)).
 A structural analysis attributes the pattern to over-verification and
-over-exploration—re-checking a settled sub-result, or opening alternatives the
-task does not need—and proposes defining overthinking by the utility of each
+over-exploration: rechecking a settled sub-result or opening alternatives the
+task does not need. It proposes defining overthinking by the utility of each
 reasoning step rather than by response length
 ([Zhang et al., ACL 2026](https://aclanthology.org/2026.acl-long.773/),
 [DeepMind summary](https://deepmind.google/research/publications/203490/)).
 
-In manuscript work this is harder to notice than in code, because the output
+In manuscript work, this is harder to notice than in code because the output
 still reads well. A revision pass hedges a claim the evidence supports, adds a
 limitation the data does not require, replaces the author's term with a more
 common one, restates a number in a way that changes its uncertainty, or rewrites
@@ -175,7 +180,7 @@ Asking for more thinking does not prevent this. Structure the request instead.
    file. Do not edit the bibliography, equations, labels, or figure files, and
    do not run the build or submit anything."
 
-A request carrying these constraints:
+For example, include these constraints in a request:
 
 ```text
 Edit the Results paragraph in manuscript/sections/results.tex for grammar and
@@ -300,10 +305,10 @@ with a slightly different meaning, and a figure axis keeps a label an earlier
 draft retired. Each is a small error that a reader interprets as carelessness in
 the analysis.
 
-Agents make this likelier, not less likely. A drafting pass over one section
+Agents make these inconsistencies more likely. A drafting pass over one section
 cannot see what the other sections defined, so it invents a locally reasonable
-symbol. A language pass will happily rewrite `n` as `N` for consistency with the
-sentence it is editing.
+symbol. A language pass may rewrite `n` as `N` for consistency with the sentence
+it is editing.
 
 Keep `manuscript/notation.md` as the definition of record and name it in the
 tasks that touch equations. A workable register holds:
@@ -436,7 +441,7 @@ copy and adapt those runbooks before using a wrapper in another project.
 To install one of these examples in a manuscript repository, first copy and
 adapt the corresponding runbook into your shared-procedure directory, then merge
 the example's `AGENTS.md` guidance into the repository's existing instruction
-file — `AGENTS.md` for Codex or `CLAUDE.md` for Claude Code. Do not overwrite
+file: `AGENTS.md` for Codex or `CLAUDE.md` for Claude Code. Do not overwrite
 existing instructions; the example ships one shared instruction file, not one per
 agent. Then place the wrapper directory at `.agents/skills/<skill-name>/` for
 Codex or `.claude/skills/<skill-name>/` for Claude Code. Skill directories stay
@@ -1044,9 +1049,9 @@ The reviewable output is a manuscript change together with its evidence and
 unresolved questions. Human authors remain responsible for accepting the text
 and the scientific claims it makes.
 
-## What to Ask an LLM AGNET
+## What to Ask an LLM Agent
 
-Avoid: “Make this paper better” or “find citations for this.”
+Avoid: "Make this paper better" or "find citations for this."
 
 Ask instead:
 
@@ -1083,16 +1088,16 @@ Reasoning effort and overthinking:
 LLM agents across the research workflow:
 
 - Samuel Schmidgall et al., [Agent Laboratory: Using LLM Agents as Research
-  Assistants](https://arxiv.org/pdf/2501.04227) — arXiv preprint. An end-to-end
+  Assistants](https://arxiv.org/pdf/2501.04227). An arXiv preprint describing an end-to-end
   pipeline from literature review through a written report. Read it for which
   stages were automated and which human decisions were removed to make that
   possible.
 - Chengwei Liu et al., [A Vision for Auto Research with LLM
-  Agents](https://arxiv.org/html/2504.18765v1) — arXiv preprint. A proposed
+  Agents](https://arxiv.org/html/2504.18765v1). An arXiv preprint proposing a
   multi-agent framework spanning eight research phases: a position paper
   describing an intended system, not a validated one.
 - [LLM Agents as AI Scientists: A Survey](https://openreview.net/forum?id=bfdUWy6rUA)
-  — a readable overview of agent contributions to hypothesis discovery,
+  provides an overview of agent contributions to hypothesis discovery,
   experiment implementation, paper writing, and peer review. It is a student
   course project submitted to the
   [UIUC Spring 2025 CS598 LLM Agent Workshop](https://openreview.net/group?id=illinois.edu/UIUC/Spring_2025/CS598_LLM_Agent_Workshop),
@@ -1104,27 +1109,27 @@ Citation integrity and verification:
 
 - William H. Walters and Esther Isabelle Wilder, [Fabrication and errors in the
   bibliographic citations generated by ChatGPT](https://doi.org/10.1038/s41598-023-41032-5),
-  *Scientific Reports* 13:14045, 2023 — measures fabricated citations and
+  *Scientific Reports* 13:14045, 2023. Measures fabricated citations and
   substantive metadata errors across 636 generated citations.
 - Mikaël Chelli et al., [Hallucination Rates and Reference Accuracy of ChatGPT
   and Bard for Systematic Reviews](https://doi.org/10.2196/53164), *Journal of
-  Medical Internet Research*, 2024 — per-model hallucination rates on systematic
+  Medical Internet Research*, 2024. Reports per-model hallucination rates on systematic
   review references, and why these tools should not be the primary means of
   assembling one.
 - Diletta Abbonato, [CheckIfExist: Detecting Citation Hallucinations in the Era
   of AI-Generated Content](https://arxiv.org/abs/2602.15871), arXiv:2602.15871,
-  2026 — describes a tool that compares candidate references with records from
+  2026. Describes a tool that compares candidate references with records from
   multiple scholarly indexes. Treat its result as a lead for human review, not
   proof that a cited work supports a claim.
 - [Crossref REST API](https://www.crossref.org/documentation/retrieve-metadata/rest-api/)
-  — documentation for retrieving scholarly metadata deposited with Crossref.
+  documents how to retrieve scholarly metadata deposited with Crossref.
   Compare its metadata with another record and the original work before adding
   a bibliography entry.
 
 Documenting and disclosing LLM use:
 
 - Carnegie Mellon University Libraries, [LLM Documentation
-  Guide](https://guides.library.cmu.edu/LLMDocumentationGuide) — practical
+  Guide](https://guides.library.cmu.edu/LLMDocumentationGuide). Gives practical
   guidance on recording prompts, models, and settings so assisted work stays
   reproducible and disclosable. It pairs with the task record in
   [Check Before Sharing](#check-before-sharing). Your own institution's and
@@ -1134,16 +1139,16 @@ Multi-agent orchestration patterns:
 
 - LlamaIndex, [Multi-Agent Report Generation using Agents as
   Tools](https://developers.llamaindex.ai/python/examples/agent/agents_as_tools/)
-  — a worked orchestrator, research, writing, and review split. The role
+  provides a worked orchestrator, research, writing, and review split. The role
   separation matches [Review with Separate Roles](#review-with-separate-roles),
   though report generation is a lower-stakes task than a manuscript.
 - [`ndcorder/research-agent`](https://github.com/ndcorder/research-agent), listed
-  on [Svelte Themes](https://sveltethemes.dev/ndcorder/research-agent) — a Claude
+  on [Svelte Themes](https://sveltethemes.dev/ndcorder/research-agent), is a Claude
   Code toolkit that orchestrates agents to produce LaTeX papers. It is small and
   unvetted; inspect it before use, and do not let an autonomous drafting pipeline
   produce claims you have not checked against evidence.
 - [`academic-pipeline`](https://claudemarketplaces.com/skills/imbad0202/academic-research-skills/academic-pipeline)
-  by imbad0202 — a ten-stage orchestrator skill listed on a third-party
+  by imbad0202 is a ten-stage orchestrator skill listed on a third-party
   marketplace that is not affiliated with Anthropic. Evaluate it with the checks
   in [External Skill Sets to Evaluate](#external-skill-sets-to-evaluate).
 
@@ -1151,6 +1156,6 @@ Vendor commentary:
 
 - Suprmind, [Best AI for Writing Research Papers: A Multi-LLM Workflow That
   Holds](https://suprmind.ai/hub/insights/best-ai-for-writing-research-papers-a-multi-llm-workflow-that-holds/)
-  — describes a multi-model drafting-and-critique workflow. It is marketing for
+  describes a multi-model drafting-and-critique workflow. It is marketing for
   the publisher's own product, so treat its model comparisons as claims rather
   than measurements.
