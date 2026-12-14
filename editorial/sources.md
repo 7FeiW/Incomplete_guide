@@ -91,7 +91,8 @@ in the affected section instead.
 ## Subagents and context isolation
 
 - Guide locations: `docs/14_Programming_with_LLM_Agents.md`, "Keep Context Focused
-  and Compact," and `docs/15_Agentic_Workflow.md`, "Orchestrate with Subagents."
+  and Compact," and `docs/15_Agentic_Workflow.md`, "Orchestrate with Subagents"
+  and "Evaluation and Observability."
 - Claim supported: Subagents can keep detailed work out of the main context;
   their own requests still consume usage.
 - Source: [Claude Code subagents](https://code.claude.com/docs/en/sub-agents).
@@ -99,3 +100,15 @@ in the affected section instead.
 - Checked: 2026-12-13.
 - Limits or follow-up: Context inheritance and reporting vary by client; this
   supports the workflow recommendation, not a claim of lower total token cost.
+
+## Claude prompt-cache reuse
+
+- Guide location: `docs/15_Agentic_Workflow.md`, "Evaluation and Observability."
+- Claim supported: Reusing a cached prompt prefix reduces repeated
+  input-processing cost and latency.
+- Source: [Claude prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching).
+- Source location: "How prompt caching works" and "Pricing."
+- Checked: 2026-12-13.
+- Limits or follow-up: This describes Claude API caching. The illustrative
+  screenshot supplies token totals, not request-level cache-hit rates or a
+  controlled comparison of delegation costs.

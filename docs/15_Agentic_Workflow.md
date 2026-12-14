@@ -1525,6 +1525,29 @@ Choose a stable reporting period and keep definitions unchanged long enough to
 compare results. Do not collect prompts, source code, or credentials in shared
 logs unless the project's data policy explicitly permits it.
 
+![Token usage dashboard showing tokens per day and per-model input, output, cache-read, and cache-write totals.](../image/claude_tokens.png)
+
+**Figure 7. Token usage snapshot.** This illustrative dashboard shows daily
+usage and a per-model breakdown with "All time" selected. When reviewing usage,
+keep input, output, cache-read, and cache-write counts separate and relate them
+to the tasks completed during the same reporting period.
+
+**Cache hits matter for repeated context.** Reusing a cached prompt prefix
+reduces repeated input-processing cost and latency, as described in
+[Claude's prompt-caching documentation](https://platform.claude.com/docs/en/build-with-claude/prompt-caching).
+Keep reusable instructions and prompt prefixes stable; see
+[Keep Persistent Instructions Stable](#keep-persistent-instructions-stable).
+Cache reads dominate this snapshot, but token totals alone do not give the
+fraction of requests that hit the cache.
+
+**Subagents keep the main context focused.** Delegate detailed searches and
+large tool outputs to bounded workers, then request concise findings and
+evidence paths, following [Orchestrate with Subagents](#orchestrate-with-subagents).
+[Claude Code's subagent documentation](https://code.claude.com/docs/en/sub-agents)
+explains this isolation and the workers' own usage. Measure cost across the
+main agent and all workers: a smaller main context does not guarantee lower
+total cost, and this screenshot does not measure savings from delegation.
+
 ## System Audit
 
 Audit the same layers regardless of which LLM agent is used:
