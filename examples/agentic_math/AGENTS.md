@@ -1,70 +1,69 @@
 # Project context
 
-This is an adaptable example entry point for an agent-assisted
-mathematical-proof project focused on algorithms (such as correctness, loop
-invariants, termination, convergence rates, iteration, time, space, or sample
-complexity, approximation ratios, and algorithm equivalence). Before adoption,
-set the project paths, documented Python verification environment, optional
-formal prover, and human reviewers; operational paths below other than the proof
-runbook describe records to create or link in the target project.
+Use this example for agent-assisted proofs of algorithm correctness,
+termination, convergence, complexity, approximation guarantees, or equivalence.
+Before adoption, set the project paths, Python environment, optional formal
+prover, and human reviewers. Create or link the project records below as needed.
 
 ## Canonical knowledge
 
-- Proof runbook: [docs/knowledge/proof-cycle.md](docs/knowledge/proof-cycle.md)
-- Frozen notation and standing assumptions: `docs/math/notation.md`
-- Frozen algorithm specification (pseudocode, update rules, stopping criteria,
-  and schedules): `docs/math/algorithm.md` (or a dedicated section in
-  `docs/math/notation.md`)
-- Lemma dependency DAG and statuses: `docs/plans/proof-dag.md`
-- Lemma records and frozen proofs: `docs/findings/proofs/`
+Follow the [proof runbook](docs/knowledge/proof-cycle.md) for the authorized
+stage, checks by claim type, record templates, and stopping conditions.
 
-## Environment and validation
-
-- Document the project's Python verification environment (for example, `uv` or
-  `.venv/bin/python`) and any optional prover toolchain before running checks;
-  do not assume or invent an unverified environment.
-- Verification scripts in `scripts/verify_lemmas/` run symbolic identities,
-  numerical counterexample searches, and synthetic or adversarial algorithm runs
-  (testing loop invariants, per-iteration descent, termination, and empirical
-  complexity).
-- Record the exact command, environment, seed, and exit code in the lemma's
-  verification section.
+- Keep notation and standing assumptions in `docs/math/notation.md`.
+- Freeze pseudocode, update rules, stopping criteria, and schedules in
+  `docs/math/algorithm.md` or a dedicated section of `docs/math/notation.md`.
+- Track lemma dependencies in a directed acyclic graph (DAG) with statuses in
+  `docs/plans/proof-dag.md`.
+- Store lemma records and frozen proofs in `docs/findings/proofs/`.
 
 ## Proof rules
 
-- Read `docs/math/notation.md`, the frozen algorithm specification,
-  `docs/plans/proof-dag.md`, and the
-  [proof runbook](docs/knowledge/proof-cycle.md) before drafting or reviewing.
-- Do not silently add, weaken, or modify assumptions, domains, definitions, or
-  the frozen algorithm specification or pseudocode mid-proof without human
-  approval. If a proof requires changing an assumption, update rule, step size,
-  or stopping criterion, mark the lemma `BLOCKED` and ask the responsible
-  reviewer.
-- Draft one leaf or ready lemma at a time from `docs/plans/proof-dag.md` whose
-  dependencies are already `FROZEN`, declaring explicit constants or asymptotic
-  ($O(\cdot)$ / $\tilde{O}(\cdot)$) parameter dependencies.
-- Cite only `FROZEN` lemma statements and conditions, not their internal
-  derivations, unless you are auditing or invalidating a frozen lemma.
-- Separate drafting from verification: run Layer 1 symbolic, numerical, and
-  synthetic algorithm checks where applicable, and delegate Layer 2
-  line-by-line adversarial auditing to an independent read-only reviewer
-  without passing the drafter's reasoning trace.
-- Require human review before changing a lemma's status to `FROZEN` in
-  `docs/findings/proofs/` or `docs/plans/proof-dag.md`.
-- Do not invent citations, external theorem hypotheses, algebraic steps, check
-  results, or human approval; mark unverified external claims with a descriptive
+- **Explore.** Propose conjectures, assumptions, potential functions, and
+  proof strategies. Search for counterexamples. Keep proposals separate from
+  accepted results and leave frozen records unchanged.
+- **Prove.** Read the human-approved notation, assumptions, algorithm, and
+  DAG. Draft one lemma at a time once all its dependencies are `FROZEN`.
+  Cite only their statements and conditions, and record their revisions.
+  Declare explicit constants or the parameters hidden in asymptotic bounds.
+  If the proof requires a change to the claim, assumptions, definitions, or
+  algorithm, mark the lemma `BLOCKED` and seek human approval.
+- **Audit.** Delegate an independent, read-only line-by-line review of each
+  draft. Before accepting the main theorem, also audit how the lemmas fit
+  together and whether the result answers the original question for the
+  frozen algorithm. During review-only work, report proposed changes without
+  editing records.
+- Move a `DRAFT` to `VERIFIED` only after the required checks and audits.
+  Require human approval to mark it `FROZEN` in its proof record and the
+  DAG. If a result is in doubt or a cited revision changes, suspend use
+  of every affected result and all direct and indirect dependents until
+  revalidated.
+- Never invent citations, theorem hypotheses, algebraic steps, check results,
+  or human approval. Mark unverified external claims with a descriptive
   HTML `TODO` comment.
 
-### Orchestrate with Subagents
+## Environment and validation
+
+- Document the project's Python environment and optional prover toolchain
+  before running checks. Use `scripts/verify_lemmas/` for applicable symbolic
+  checks, numerical searches, and adversarial algorithm runs. Explain any
+  Layer 1 `N/A` in the lemma record.
+- Record the command, environment, seed when applicable, exit code, and
+  observed result. A numerical `PASS` leaves the proof obligation open.
+  Treat a numerical violation as a `SUSPECTED_COUNTEREXAMPLE` until the
+  inputs meet the hypotheses and an independent exact or rigorous check
+  establishes the violation. Preserve the evidence for any
+  `CONFIRMED_COUNTEREXAMPLE`.
+
+## Orchestrate with Subagents
 
 - Delegate bounded lemma drafts, verification scripts, and independent read-only
-  adversarial audits to subagents, keeping the drafter and auditor isolated.
-  Assign subtle proofs and cross-lemma design to the strongest available model.
-- Give each subagent a self-contained brief with the goal, permitted files,
-  applicable `AGENTS.md` and runbook rules, frozen notation, algorithm
-  specification, cited lemma statements, documented interpreter or prover
-  environment, and required checks.
-- Review every diff and verification output before handing work back. Follow the
-  [proof runbook](docs/knowledge/proof-cycle.md) and the guide's
-  [Orchestrate with Subagents](../../docs/15_Agentic_Workflow.md#orchestrate-with-subagents)
+  adversarial audits to subagents. Assign subtle proofs and cross-lemma design
+  to the strongest available model.
+- Give each subagent the goal, permitted files, applicable instructions,
+  relevant DAG entries, notation, algorithm specification, cited statements,
+  required checks, and any documented interpreter or prover environment it
+  needs. Keep the drafter's conversation and reasoning trace out of the audit.
+- Review every diff and verification output before handing work back. Follow
+  the guide's [Orchestrate with Subagents](../../docs/15_Agentic_Workflow.md#orchestrate-with-subagents)
   section. Do not commit unless requested.

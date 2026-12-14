@@ -87,7 +87,7 @@ people review and agents consult.
 | This guide | People choosing and reviewing the workflow | Reference material; link from the project's documentation if useful |
 | [Development runbook](../examples/agentic_coding/docs/knowledge/development-cycle.md) | Agents implementing and checking software or documentation changes | `docs/knowledge/development-cycle.md` |
 | [Research runbook](../examples/agentic_coding/docs/knowledge/research-cycle.md) | Agents conducting planned experiments and recording supported findings | `docs/knowledge/research-cycle.md` |
-| [Proof runbook](../examples/agentic_math/docs/knowledge/proof-cycle.md) | Agents decomposing, drafting, and verifying mathematical proofs | `docs/knowledge/proof-cycle.md` |
+| [Proof runbook](../examples/agentic_math/docs/knowledge/proof-cycle.md) | Agents exploring conjectures, drafting proofs, or independently auditing lemmas and theorems | `docs/knowledge/proof-cycle.md` |
 | Agent entry point | Tells an agent when to read the runbook and project constraints | Root `AGENTS.md` or `CLAUDE.md` |
 | Project records | People and agents tracking the same tasks and evidence | Existing plans, findings, hubs, and experiment storage |
 
@@ -198,7 +198,7 @@ Choose the cycle by the outcome the task must establish:
 | --- | --- | --- |
 | A bug is fixed, a feature works, behavior is preserved during refactoring, or documentation is corrected | Plan → develop → validate → summarize | Tests, relevant checks, and a reviewed diff |
 | A research question is answered under stated conditions | Plan → development → experiment → finding → summary | Recorded runs, checked analysis, and a reviewed interpretation |
-| A mathematical claim, bound, or theorem is proved under frozen assumptions | Plan → draft → verify → freeze → summary | Frozen notation, lemma DAG, symbolic/numerical counterexample checks, adversarial audit, and human review |
+| A mathematical claim about an algorithm is proved under frozen assumptions | Explore as needed → plan → draft → verify → freeze → summarize | Frozen algorithm and assumptions, lemma dependencies, applicable computational checks, independent audits of lemmas and the full proof, and human approval |
 
 Use the development cycle for the duplicate-ID example in this section. When
 software work enables research, link it to the research plan and use its checked

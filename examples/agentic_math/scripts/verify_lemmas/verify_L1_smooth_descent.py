@@ -23,23 +23,28 @@ Or from examples/agentic_math/:
 
 Caveat
 ------
-Layer 1 numerical tests can falsify a claim by producing a counterexample,
-but passing randomized checks does not constitute a mathematical proof.
+PASS covers only the sampled quadratics. A positive 1D residual is rechecked
+exactly on the represented inputs. Only a valid exact violation qualifies as
+CONFIRMED_COUNTEREXAMPLE. A larger-dimensional residual above the screening
+threshold remains SUSPECTED_COUNTEREXAMPLE pending an independent check of
+the spectral bound and arithmetic. Both findings exit nonzero.
 """
 
 from __future__ import annotations
 
+import math
 import sys
+from fractions import Fraction
 
 SEED = 42
 NUM_TRIALS = 2000
-TOL = 1e-10
+RTOL = 64 * sys.float_info.epsilon
 
 
 def run_symbolic_check() -> bool:
     """Verify the exact 1D quadratic residual identity using SymPy if available.
 
-    For f(x) = (1/2) * a * x^2 + b * x with 0 <= a <= L and x^+ = x - eta * f'(x),
+    For f(x) = (1/2) * a * x^2 + b * x with -L <= a <= L and x^+ = x - eta * f'(x),
     check that:
         f(x) - f(x^+) - eta * (1 - L * eta / 2) * (f'(x))^2
             = (1/2) * eta^2 * (L - a) * (f'(x))^2 >= 0.
@@ -67,7 +72,7 @@ def run_symbolic_check() -> bool:
         print(f"[Symbolic check] FAILED: lhs - rhs = {diff}")
         return False
 
-    # Verify non-negativity under 0 <= a <= L (so gap = L - a >= 0) for real x, b, eta.
+    # Verify non-negativity under -L <= a <= L (so gap = L - a >= 0) for real x, b, eta.
     gap = sp.Symbol("gap", nonnegative=True)
     rhs_factored = sp.Rational(1, 2) * eta**2 * gap * grad_f**2
     if sp.simplify(rhs.subs(L, a + gap) - rhs_factored) != 0:
@@ -83,9 +88,24 @@ def run_symbolic_check() -> bool:
 
     print(
         "[Symbolic check] PASSED: exact 1D quadratic residual equals "
-        "(1/2) * eta^2 * (L - a) * (f'(x))^2 >= 0 for 0 <= a <= L."
+        "(1/2) * eta^2 * (L - a) * (f'(x))^2 >= 0 for -L <= a <= L."
     )
     return True
+
+
+def _recheck_1d(a: float, b: float, x: float, L: float, eta: float) -> str:
+    """Recompute the original inequality using exact binary input values."""
+    a, b, x, L, eta = (Fraction(float(v)) for v in (a, b, x, L, eta))
+    if L <= 0 or eta <= 0 or abs(a) > L:
+        raise ValueError("Invalid 1D case: require L > 0, eta > 0 and |a| <= L")
+
+    def f(t):
+        return a * t**2 / 2 + b * t
+
+    grad = a * x + b
+    if f(x - eta * grad) > f(x) - eta * (1 - L * eta / 2) * grad**2:
+        return "CONFIRMED_COUNTEREXAMPLE"
+    return "PASS"
 
 
 def _check_quadratic_case(
@@ -94,11 +114,11 @@ def _check_quadratic_case(
     x: "np.ndarray",
     L: float,
     eta: float,
-    tol: float,
-) -> tuple[bool, float]:
+    rtol: float,
+) -> tuple[str, float]:
     """Evaluate the descent inequality on f(x) = 0.5 * x^T A x + b^T x.
 
-    Returns (passed, violation), where violation = lhs - rhs.
+    Return the classification and the raw floating-point residual.
     """
     grad = A @ x + b
     grad_norm_sq = float(grad @ grad)
@@ -107,15 +127,24 @@ def _check_quadratic_case(
     fx = 0.5 * float(x @ (A @ x)) + float(b @ x)
     fx_plus = 0.5 * float(x_plus @ (A @ x_plus)) + float(b @ x_plus)
 
-    rhs = fx - eta * (1.0 - 0.5 * L * eta) * grad_norm_sq
-    violation = fx_plus - rhs
-    return violation <= tol, violation
+    decrease = eta * (1.0 - 0.5 * L * eta) * grad_norm_sq
+    violation = fx_plus - (fx - decrease)
+    if not math.isfinite(violation):
+        raise ArithmeticError("Nonfinite residual. Check the input scale.")
+    if violation > 0 and len(x) == 1:
+        return _recheck_1d(A[0, 0], b[0], x[0], L, eta), violation
+
+    # Screening heuristic only. Include the terms before subtraction.
+    scale = max(abs(fx), abs(fx_plus), abs(decrease))
+    if violation > rtol * scale:
+        return "SUSPECTED_COUNTEREXAMPLE", violation
+    return "PASS", violation
 
 
 def run_numerical_search(
     seed: int = SEED,
     num_trials: int = NUM_TRIALS,
-    tol: float = TOL,
+    rtol: float = RTOL,
 ) -> bool:
     """Search for numerical counterexamples on L-smooth quadratics.
 
@@ -125,12 +154,15 @@ def run_numerical_search(
     """
     import numpy as np
 
+    if not math.isfinite(rtol) or rtol < 0:
+        raise ValueError("rtol must be finite and nonnegative")
     rng = np.random.default_rng(seed)
     max_violation = float("-inf")
 
     # 1. Deterministic 1D boundary cases: a = L, a = -L, a = 0, and eta = 2 / L.
     boundary_cases = [
         # (description, A, b, x, L, eta)
+        ("1D roundoff regression", np.array([[2.5]]), np.array([1.3]), np.array([1000.1]), 2.5, 0.8),
         ("1D boundary: a = L, eta = 2/L", np.array([[2.5]]), np.array([1.3]), np.array([-0.7]), 2.5, 2.0 / 2.5),
         ("1D boundary: a = L, eta = 1/L", np.array([[4.0]]), np.array([-2.0]), np.array([1.5]), 4.0, 1.0 / 4.0),
         ("1D boundary: a = -L, eta = 2/L", np.array([[-3.0]]), np.array([0.5]), np.array([2.0]), 3.0, 2.0 / 3.0),
@@ -138,12 +170,12 @@ def run_numerical_search(
     ]
 
     for desc, A, b, x, L, eta in boundary_cases:
-        ok, violation = _check_quadratic_case(A, b, x, L, eta, tol)
+        status, violation = _check_quadratic_case(A, b, x, L, eta, rtol)
         max_violation = max(max_violation, violation)
-        if not ok:
-            print("[Numerical search] COUNTEREXAMPLE FOUND in boundary case!")
+        if status != "PASS":
+            print(f"[Numerical search] {status} in boundary case")
             print(f"  case={desc}, L={L}, eta={eta}, A={A}, b={b}, x={x}")
-            print(f"  violation={violation:.3e} > tol={tol:.1e}")
+            print(f"  raw residual={violation:.3e}")
             return False
 
     # 2. Randomized trials across dimensions, L, eta, and symmetric A (||A||_2 <= L).
@@ -182,21 +214,21 @@ def run_numerical_search(
         x = rng.standard_normal(d)
         b = rng.standard_normal(d)
 
-        ok, violation = _check_quadratic_case(A, b, x, L, eta, tol)
+        status, violation = _check_quadratic_case(A, b, x, L, eta, rtol)
         max_violation = max(max_violation, violation)
-        if not ok:
-            print("[Numerical search] COUNTEREXAMPLE FOUND!")
+        if status != "PASS":
+            print(f"[Numerical search] {status}")
             print(f"  trial={trial}, seed={seed}, d={d}, L={L}, eta={eta}")
-            print(f"  x={x}")
-            print(f"  b={b}")
-            print(f"  A={A}")
-            print(f"  violation={violation:.3e} > tol={tol:.1e}")
+            print(f"  x={x.tolist()}")
+            print(f"  b={b.tolist()}")
+            print(f"  A={A.tolist()}")
+            print(f"  raw residual={violation:.3e}")
             return False
 
     print(
-        f"[Numerical search] PASSED: 0 counterexamples in {len(boundary_cases)} boundary "
-        f"+ {num_trials} random trials (seed={seed}, tol={tol:.1e}, "
-        f"max violation={max_violation:.3e})."
+        f"[Numerical search] PASS for {len(boundary_cases)} boundary "
+        f"+ {num_trials} random trials (seed={seed}, rtol={rtol:.1e}, "
+        f"max raw residual={max_violation:.3e})."
     )
     return True
 

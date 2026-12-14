@@ -1,9 +1,8 @@
 # Proof Cycle: Agent Runbook
 
-Use this runbook for plan → draft → verify → freeze → summary on mathematical
-proofs for algorithms, including correctness, loop invariants, termination,
-convergence rates, iteration, time, space, or sample complexity, approximation
-ratios, and algorithm equivalence.
+Explore an open question, then plan, draft, verify, and freeze each proof
+before summarizing the result. Use this workflow for algorithm correctness,
+termination, convergence, complexity, approximation, and equivalence claims.
 
 This is an adaptable example. Before adoption, the project owner sets the
 project paths, verification environment, optional formal prover setup, review
@@ -57,9 +56,13 @@ trigger the invalidation flow in Section 5.
 
 ## 1. Resume from Evidence
 
-1. Read the topic hub when one exists, then read `docs/math/notation.md`, the
-   frozen algorithm specification (`docs/math/algorithm.md` when separate), and
-   `docs/plans/proof-dag.md`.
+For a new question without proof records or an active lemma, start with
+[Explore an Open Question](#explore-an-open-question). Otherwise, resume
+from the existing records.
+
+1. For an existing proof, read the topic hub when available, then read
+   `docs/math/notation.md`, the frozen algorithm specification
+   (`docs/math/algorithm.md` when separate), and `docs/plans/proof-dag.md`.
 2. Read the statements, conditions, and status of any frozen lemmas cited by
    the active work. Do not load internal proof derivations of already-frozen
    lemmas unless you are auditing or invalidating them.
@@ -72,10 +75,23 @@ trigger the invalidation flow in Section 5.
    the responsible person about any mathematical ambiguity or assumption
    conflict affecting the next action.
 
+### Explore an Open Question
+
+If the claim or proof strategy is unsettled, start from the research question
+and any existing constraints. Keep conjectures, alternative assumptions,
+candidate potential functions, and weaker conclusions in exploratory notes.
+Try small or extreme inputs, search for counterexamples, and record where
+each strategy fails. Use the numerical checks in Section 4 for suspect cases.
+
+Propose a precise target, the assumptions it needs, and a candidate proof
+strategy. Explain any gap between that target and the original question.
+Only an accepted plan can promote a proposal to a proof obligation. Skip
+exploration when resuming an accepted plan.
+
 ## 2. Plan (Lemma DAG and Frozen Notation)
 
 Do not attempt to prove a main theorem in one shot. Decompose the theorem into
-a directed acyclic graph (DAG) of small, independent lemmas, each with an
+a directed acyclic graph (DAG) of small lemmas, each with an
 explicit `Given` and `Target`, so that every step can be checked and reviewed
 in isolation.
 
@@ -100,6 +116,20 @@ in isolation.
    lemma DAG before drafting. An already accepted DAG need not be approved
    again unless a lemma statement, assumption, algorithm rule, constant regime,
    or dependency changes.
+
+Choose the checks that apply to each target. A total correctness claim needs
+both the correctness and termination checks.
+
+| Claim | What to establish |
+| --- | --- |
+| Correctness | State preconditions, initialize and preserve each invariant, and derive the postcondition at exit. |
+| Termination | Give a well-founded measure that strictly decreases on each continuing step, or another argument that rules out infinite runs. |
+| Convergence | Identify the quantity that converges, justify the recurrence or other controlling bound, and prove the limiting argument. |
+| Convergence rate | Solve the bound from its initial value and track constants, parameter ranges, and iteration indices. |
+| Complexity | Define the cost model and input size. Account for preprocessing, work per step, iteration count, and any space or sample bounds claimed. |
+| Randomized guarantees | Specify the probability space, conditioning, independence used, and how failure probabilities combine. |
+| Approximation | Establish feasibility, define the optimum and comparison direction, and handle a zero denominator for ratio bounds. |
+| Algorithm equivalence | Match initial states, updates, stopping conditions, and outputs under the stated correspondence. |
 
 Use this minimum template for `docs/math/notation.md`:
 
@@ -127,6 +157,8 @@ Use this minimum template for `docs/plans/proof-dag.md`:
 ```markdown
 # Proof DAG: <main theorem or algorithm claim>
 
+- Research question: <original request>
+- Theorem: <exact accepted target, including quantifiers>
 - Status: <PROPOSED, IN PROGRESS, BLOCKED, COMPLETED, ABANDONED, or SUPERSEDED>
 - Owner: <responsible person>
 - Notation: [notation.md](../math/notation.md)
@@ -145,7 +177,10 @@ Use this minimum template for `docs/plans/proof-dag.md`:
 
 1. Select one leaf or ready lemma from `docs/plans/proof-dag.md` whose
    dependencies are already `FROZEN`. Do not draft dependent lemmas in parallel
-   against unverified statements.
+   against unverified statements. Record the exact revisions of the notation,
+   algorithm, and each cited lemma using immutable project revision IDs or
+   content hashes. Check them before reuse. A mismatch requires review under
+   Section 5. Treat the main theorem as the final node in this same process.
 2. Write the draft in `docs/findings/proofs/<lemma-id>.md` with status `DRAFT`.
    Cite only the exact statements and conditions of frozen lemmas, not their
    internal derivations, to keep context small and prevent symbol drift.
@@ -180,7 +215,10 @@ adversarial checks in layers.
 ### Layer 1: Symbolic and Numerical Counterexample Checks
 
 1. Write a targeted verification script in `scripts/verify_lemmas/` for the
-   active lemma and run it in the documented Python environment.
+   active lemma and run it in the documented Python environment. If no
+   meaningful executable check applies, record `N/A` with the mathematical
+   reason and proceed to Layer 2. Missing tools for a required check are a
+   blocker.
 2. Use symbolic algebra (for example, SymPy) to check algebraic
    simplifications, derivatives, matrix identities, and closed-form bounds
    where applicable.
@@ -191,18 +229,32 @@ adversarial checks in layers.
    instances to test loop invariants, per-iteration descent or potential
    inequalities, stopping and termination behavior, approximation ratios, and
    empirical complexity or bound tightness.
-4. Record the exact command, environment, exit code, seed, and observed result.
-   If any test produces a counterexample, return the lemma to `DRAFT`
-   immediately and preserve the counterexample in the record.
+4. Record the command, environment, exit code, seed, cases, tolerances, and
+   observed results. Distinguish skipped checks and execution errors from
+   completed tests.
 
-Numerical tests can falsify a claim, but passing them does not prove the lemma.
+For numerical searches, scale the screening tolerance to the calculation.
+Add an absolute floor only when the error analysis justifies it. Preserve the
+inputs and classify the result.
+
+- `PASS` means no violation was detected in the tested cases. The proof still
+  needs an independent audit.
+- `SUSPECTED_COUNTEREXAMPLE` means a test flagged a possible violation.
+  Pause verification. For a frozen claim, trigger Section 5 immediately.
+  Check the implementation and input assumptions, then
+  repeat with higher precision or exact arithmetic. Document any rounding or
+  implementation error and rerun corrected checks.
+- `CONFIRMED_COUNTEREXAMPLE` requires a valid input and a violation established
+  exactly or with a justified error bound. Block the claim and seek a decision
+  on its scope.
 
 ### Layer 2: Independent Read-Only Adversarial Audit
 
 1. Delegate a line-by-line audit to an independent reviewer subagent with
-   read-only access. Give the auditor only `docs/math/notation.md`, the frozen
-   algorithm specification (`docs/math/algorithm.md` when separate), the exact
-   statements of cited frozen lemmas, and the current lemma draft. Do not pass
+   read-only access. Supply the frozen notation and algorithm, relevant DAG
+   entries (including constants and dependencies), exact statements and
+   conditions of cited frozen lemmas at the recorded revisions, the current
+   draft, and sources for external results. Do not pass
    the drafter's reasoning trace or conversation history.
 2. Instruct the auditor to check every step for logical validity, domain
    conditions, quantifier order, edge cases, adherence to the frozen algorithm
@@ -230,31 +282,53 @@ environment documented in the project. Record the exact prover version, file
 path, and build command when used; do not claim formal verification unless the
 prover checked the file without `sorry` or equivalent placeholders.
 
+### Audit the Complete Theorem
+
+Before marking the main theorem `VERIFIED`, have an independent read-only
+reviewer trace the entire argument. Supply the original question, accepted
+target, full DAG, frozen notation and algorithm, cited proof records, and
+the theorem draft. Record the revisions reviewed and findings.
+
+1. Check each application against the cited lemma's hypotheses. Match domains,
+   quantifiers, parameter choices, and probability guarantees. For example, a
+   claim that an error is at most 1 in expectation allows an error of 2
+   half the time and 0 otherwise. It cannot justify a step requiring an
+   error of at most 1 almost surely.
+2. Recompute accumulated errors, failure probabilities, and constant
+   dependencies across the chain. Check any limits and stopping rules.
+3. Compare the conclusion with the exact algorithm and original question.
+   State any approved narrowing of scope explicitly.
+
+Resolve defects at their source and repeat affected checks and audits,
+including this audit. Use Section 5 if a frozen dependency is in doubt.
+
 ## 5. Freeze (Human Review Gate)
 
-Agent verification prepares a lemma for review; it does not freeze it. A human
-reviewer verifies the lemma statement, proof steps, Layer 1 to Layer 3
-evidence, external-citation `TODO`s, constant-regime declarations, and
-assumption scope before changing the status from `DRAFT` (or `VERIFIED`) to
-`FROZEN` (or `REVIEWED`) in `docs/findings/proofs/<lemma-id>.md`.
+Move a draft to `VERIFIED` only after all required checks and audits are
+complete and all defects and citation questions are resolved. This status
+means ready for human review. Only the human reviewer can mark it `FROZEN`
+after checking the statement, assumptions, proof, constants, dependency
+revisions, and verification evidence. Keep the proof record and DAG in sync.
 
 Create or update `docs/findings/proofs/<lemma-id>.md` with this minimum record:
 
 ```markdown
 # Lemma <lemma-id>: <short title>
 
-- Status: <DRAFT, VERIFIED, FROZEN, UNDER REVIEW, SUPERSEDED, or WITHDRAWN>
+- Status: <DRAFT, BLOCKED, VERIFIED, FROZEN, UNDER REVIEW, SUPERSEDED, or WITHDRAWN>
 - Owner: <responsible person>
 - Reviewed: <YYYY-MM-DD and human reviewer, or pending>
 - DAG: [proof-dag.md](../../plans/proof-dag.md)
 - Notation: [notation.md](../../math/notation.md)
-- Dependencies: <frozen lemma IDs, or none>
+- Input revisions: <notation and algorithm IDs or hashes>
+- Dependencies: <frozen lemma IDs with revisions, or none>
 - Assumptions: <A1, A2, ... from notation.md>
 - Statement: <exact mathematical statement>
 - Constant regime: <explicit constants, or O(...) / \tilde{O}(...) with allowed parameter dependencies>
 - Verification:
-  - Layer 1: <script path, command, seed, exit code, and observed result, or n/a>
+  - Layer 1: <script, environment, command, seed, exit code, result, or N/A with reason>
   - Layer 2: <adversarial audit date, reviewer record link, and defect status>
+  - Theorem audit: <review record and revisions for the main theorem>
   - Layer 3: <formal proof path, prover version, and check result, or not run>
 - Limitations: <edge cases, constant tightness, or scope bounds>
 - Correction or successor: <dated reason and link, or none>
@@ -266,15 +340,20 @@ Create or update `docs/findings/proofs/<lemma-id>.md` with this minimum record:
 
 Record the actual human reviewer; do not claim a review that did not occur.
 
-When a downstream proof, new counterexample, or approved assumption or algorithm
-change questions a frozen lemma:
+Follow these steps when a proof is in doubt or a recorded input revision
+changes, including a change to a cited lemma, assumption, or algorithm.
 
-1. Mark the affected lemma `UNDER REVIEW` in its record and in
-   `docs/plans/proof-dag.md`, flag any dependent lemmas in the DAG, and note
-   the issue in the topic hub.
-2. After human review and any required re-verification, restore `FROZEN` with a
-   dated explanation, mark `SUPERSEDED` with a link to the replacement lemma,
-   or mark `WITHDRAWN` when the claim should no longer be used.
+1. Suspend use of the affected lemma and all direct and indirect dependents,
+   including the main theorem. Mark affected frozen nodes `UNDER REVIEW` and
+   unfinished nodes `BLOCKED` in the DAG and any existing proof records.
+   Reopen a completed DAG as `BLOCKED` and update the topic hub. Leave
+   unrelated branches available.
+2. Recheck affected nodes in dependency order. Resume a blocked draft only
+   once its dependencies are frozen and the blocker is resolved. For each
+   suspended result, repeat affected checks and audits against the recorded
+   or newly approved revisions. Obtain human review before restoring `FROZEN`
+   with a dated explanation. Mark replaced results `SUPERSEDED` with a link
+   to the replacement, or `WITHDRAWN` if no longer usable.
 3. Preserve the original statement, counterexample or defect evidence, and
    correction history. Do not silently rewrite a frozen lemma.
 
